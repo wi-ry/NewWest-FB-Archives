@@ -21,6 +21,19 @@
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
     .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .floating-toolbar{position:fixed;z-index:1000;top:12px;left:50%;transform:translateX(-50%);width:min(100% - 28px,1040px);padding:10px 12px;background:#fff;border:1px solid #cbd2dc;border-radius:13px;box-shadow:0 8px 28px #17203324}
+    .floating-toolbar[hidden],.floating-search-panel[hidden]{display:none}
+    .floating-toolbar-row{display:flex;align-items:center;gap:12px}
+    .floating-source-filter{flex:1;min-width:0;margin:0;gap:7px}
+    .floating-source-filter label{padding:6px 11px;font-size:.82rem}
+    .floating-source-filter legend{display:none}
+    .floating-search-button{flex:none;border:0;border-radius:9px;background:var(--accent);color:#fff;padding:9px 15px;font-weight:700;cursor:pointer}
+    .floating-search-button:hover{background:#183f7d}
+    .floating-search-button:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
+    .floating-search-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+    .floating-search-panel .search{width:100%}
+    .floating-exact-toggle{padding:8px 10px}
+    @media(max-width:720px){.floating-toolbar{top:6px;padding:9px}.floating-toolbar-row{align-items:flex-start;gap:8px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-search-button{padding:8px 11px}.floating-search-panel{grid-template-columns:1fr 1fr}.floating-search-panel .search{grid-column:1/-1}}
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
     .advanced-tools summary::-webkit-details-marker{display:none}
@@ -110,6 +123,27 @@
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
     </div>
   </header>
+  <div class="floating-toolbar" id="floating-toolbar" aria-label="Quick archive filters" hidden>
+    <div class="floating-toolbar-row">
+      <fieldset class="source-filter floating-source-filter" aria-label="Show posts from">
+        <legend>Show posts from</legend>
+        <label><input type="checkbox" data-floating-source="nwp" checked> NWP</label>
+        <label><input type="checkbox" data-floating-source="profile" checked> Mayor</label>
+        <label><input type="checkbox" data-floating-source="city" checked> City</label>
+        <label><input type="checkbox" data-floating-source="community" checked> Community First</label>
+      </fieldset>
+      <button class="floating-search-button" id="toggle-floating-search" type="button" aria-expanded="false" aria-controls="floating-search-panel">Search</button>
+    </div>
+    <div class="floating-search-panel" id="floating-search-panel" hidden>
+      <label class="sr-only" for="floating-search">Search posts from selected sources</label>
+      <input class="search" id="floating-search" type="search" placeholder="Search selected sources…" autocomplete="off">
+      <label class="sr-only" for="floating-search-in">Search fields</label>
+      <select class="sort" id="floating-search-in" aria-label="Search fields">
+        <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
+      </select>
+      <label class="exact-phrase-toggle floating-exact-toggle" for="floating-exact-phrase"><input id="floating-exact-phrase" type="checkbox"><span>Exact phrase</span></label>
+    </div>
+  </div>
   <main>
     <section class="archive-controls" aria-label="Filter archived posts">
       <fieldset class="source-filter">
@@ -892,15 +926,88 @@
   };
   document.querySelectorAll('input[name="source"]').forEach(input =>
     input.addEventListener("change", () => {
+      syncFloatingSources();
       state.page = 1;
       updateYearOptions();
       syncFiltersToUrl();
       renderCombined();
     })
   );
-  document.getElementById("search").addEventListener("input", resetAndRender);
-  document.getElementById("search-in").addEventListener("change", resetAndRender);
-  document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
+  const floatingToolbar = document.getElementById("floating-toolbar");
+  const floatingSearchPanel = document.getElementById("floating-search-panel");
+  const floatingSearchButton = document.getElementById("toggle-floating-search");
+  const floatingSearch = document.getElementById("floating-search");
+  const floatingSearchIn = document.getElementById("floating-search-in");
+  const floatingExactPhrase = document.getElementById("floating-exact-phrase");
+
+  function syncFloatingSources() {
+    document.querySelectorAll("[data-floating-source]").forEach(input => {
+      const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
+      if (source) input.checked = source.checked;
+    });
+  }
+
+  function syncFloatingSearch() {
+    document.getElementById("search").value = floatingSearch.value;
+    document.getElementById("search-in").value = floatingSearchIn.value;
+    document.getElementById("exact-phrase").checked = floatingExactPhrase.checked;
+  }
+
+  document.querySelectorAll("[data-floating-source]").forEach(input =>
+    input.addEventListener("change", () => {
+      const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
+      if (source) {
+        source.checked = input.checked;
+        source.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    })
+  );
+
+  floatingSearch.addEventListener("input", () => {
+    syncFloatingSearch();
+    document.getElementById("search").dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  floatingSearchIn.addEventListener("change", () => {
+    syncFloatingSearch();
+    document.getElementById("search-in").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  floatingExactPhrase.addEventListener("change", () => {
+    syncFloatingSearch();
+    document.getElementById("exact-phrase").dispatchEvent(new Event("change", { bubbles: true }));
+  });
+  floatingSearchButton.addEventListener("click", () => {
+    const opening = floatingSearchPanel.hidden;
+    floatingSearchPanel.hidden = !opening;
+    floatingSearchButton.setAttribute("aria-expanded", String(opening));
+    floatingSearchButton.textContent = opening ? "Close search" : "Search";
+    if (opening) floatingSearch.focus();
+  });
+
+  const sourceSection = document.querySelector(".source-filter");
+  function updateFloatingToolbar() {
+    const bounds = sourceSection.getBoundingClientRect();
+    floatingToolbar.hidden = bounds.bottom > 0;
+    syncFloatingSources();
+    floatingSearch.value = document.getElementById("search").value;
+    floatingSearchIn.value = document.getElementById("search-in").value;
+    floatingExactPhrase.checked = document.getElementById("exact-phrase").checked;
+  }
+  window.addEventListener("scroll", updateFloatingToolbar, { passive: true });
+  window.addEventListener("resize", updateFloatingToolbar);
+  updateFloatingToolbar();
+
+  document.getElementById("search").addEventListener("input", () => {
+    floatingSearch.value = document.getElementById("search").value;
+    resetAndRender();
+  });
+  document.getElementById("search-in").addEventListener("change", () => {
+    floatingSearchIn.value = document.getElementById("search-in").value;
+    resetAndRender();
+  });
+  document.getElementById("exact-phrase").addEventListener("change", () => {
+    floatingExactPhrase.checked = document.getElementById("exact-phrase").checked;
+    resetAndRender();
+  });
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("group-by").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
