@@ -645,18 +645,26 @@
     const width = embedWidth(url, shell);
     const plugin = frame.querySelector(".fb-post,.fb-video");
     if (plugin) {
-      plugin.style.setProperty("width", width + "px", "important");
+      if (plugin.style.getPropertyValue("width") !== width + "px") {
+        plugin.style.setProperty("width", width + "px", "important");
+      }
       plugin.style.setProperty("max-width", "100%", "important");
+      plugin.style.setProperty("display", "block", "important");
     }
     frame.querySelectorAll("iframe").forEach(iframe => {
-      iframe.style.setProperty("width", width + "px", "important");
+      if (iframe.style.getPropertyValue("width") !== width + "px") {
+        iframe.style.setProperty("width", width + "px", "important");
+      }
       iframe.style.setProperty("min-width", "0", "important");
       iframe.style.setProperty("max-width", "100%", "important");
-      iframe.setAttribute("width", String(width));
+      iframe.style.setProperty("display", "block", "important");
+      if (iframe.getAttribute("width") !== String(width)) {
+        iframe.setAttribute("width", String(width));
+      }
     });
   }
 
-  function renderFacebookEmbed(frame, url, width) {
+  function renderFacebookEmbed(frame, shell, url, width) {
     const plugin = makeElement("div", isReel(url) ? "fb-video" : "fb-post");
     plugin.setAttribute("data-href", url);
     // Facebook Embedded Posts only accepts an explicit width from 350–750px.
@@ -666,7 +674,12 @@
     plugin.setAttribute("data-allowfullscreen", "true");
     frame.dataset.renderedWidth = String(width);
     frame.replaceChildren(plugin);
-    window.FB.XFBML.parse(frame);
+
+    // Facebook owns the cross-origin iframe's document and content height.
+    // Re-parsing at the new supported width makes the SDK recalculate that height;
+    // the callback reapplies our measured width to the iframe it generated.
+    window.FB.XFBML.parse(frame, () => resizeFacebookEmbed(frame, shell, url));
+    resizeFacebookEmbed(frame, shell, url);
   }
 
   async function activateEmbed(container, post) {
@@ -684,10 +697,16 @@
         resizeTimeout = window.setTimeout(() => {
           resizeTimeout = null;
           const width = embedWidth(post.url, container);
-          if (frame.dataset.renderedWidth === String(width)) return;
-          // Recreate the XFBML node and parse it again. Changing the generated
-          // cross-origin iframe's CSS cannot make Facebook recalculate its height.
-          renderFacebookEmbed(frame, post.url, width);
+          if (frame.dataset.renderedWidth === String(width)) {
+            // Keep PR #50's direct sizing behaviour even when Facebook changes
+            // or replaces its generated iframe without changing the shell width.
+            resizeFacebookEmbed(frame, container, post.url);
+            return;
+          }
+          // A CSS width change alone cannot resize Facebook's cross-origin
+          // content or recalculate its height. Re-render only on a real width
+          // change, then size the newly generated iframe in the parse callback.
+          renderFacebookEmbed(frame, container, post.url, width);
         }, 300);
       };
 
@@ -702,7 +721,7 @@
         resizeTimeout = null;
       };
 
-      renderFacebookEmbed(frame, post.url, embedWidth(post.url, container));
+      renderFacebookEmbed(frame, container, post.url, embedWidth(post.url, container));
     } catch (error) {
       container.dataset.loaded = "false";
       container.replaceChildren(makeElement("p", "source-note", error.message));
