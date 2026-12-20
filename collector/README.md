@@ -8,7 +8,7 @@ Automated collection from Facebook may require prior written permission under Me
 
 - Node.js 22 or newer
 - npm
-- Python 3.11 or newer
+- Python 3.15 or newer
 - Google Chrome
 - Git (only needed for submodule setup or `--publish`)
 
