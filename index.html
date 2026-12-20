@@ -641,6 +641,31 @@
     return Math.max(1, Math.min(preferredWidth, availableWidth));
   }
 
+  function syncFacebookEmbedHeight(frame) {
+    const iframes = [...frame.querySelectorAll("iframe")];
+    let frameHeight = 0;
+    iframes.forEach(iframe => {
+      const height = Math.ceil(iframe.getBoundingClientRect().height);
+      if (!height) return;
+      frameHeight = Math.max(frameHeight, height);
+
+      // The SDK nests its iframe in inline span wrappers. Keep those wrappers
+      // at the iframe's actual rendered height so their line box cannot add
+      // leftover space below the embed.
+      let wrapper = iframe.parentElement;
+      while (wrapper && wrapper !== frame) {
+        if (wrapper.tagName === "SPAN" || wrapper.classList.contains("fb_iframe_widget")) {
+          wrapper.style.setProperty("display", "block", "important");
+          wrapper.style.setProperty("vertical-align", "top", "important");
+          wrapper.style.setProperty("height", height + "px", "important");
+          wrapper.style.setProperty("line-height", "0", "important");
+        }
+        wrapper = wrapper.parentElement;
+      }
+    });
+    if (frameHeight) frame.style.height = frameHeight + "px";
+  }
+
   function resizeFacebookEmbed(frame, shell, url) {
     const width = embedWidth(url, shell);
     const plugin = frame.querySelector(".fb-post,.fb-video");
@@ -658,10 +683,12 @@
       iframe.style.setProperty("min-width", "0", "important");
       iframe.style.setProperty("max-width", "100%", "important");
       iframe.style.setProperty("display", "block", "important");
+      iframe.style.setProperty("vertical-align", "top", "important");
       if (iframe.getAttribute("width") !== String(width)) {
         iframe.setAttribute("width", String(width));
       }
     });
+    syncFacebookEmbedHeight(frame);
   }
 
   function renderFacebookEmbed(frame, shell, url, width) {
@@ -712,9 +739,20 @@
 
       const resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(container);
-      const mutationObserver = new MutationObserver(() => resizeFacebookEmbed(frame, container, post.url));
+      const observedIframes = new WeakSet();
+      const iframeResizeObserver = new ResizeObserver(() => syncFacebookEmbedHeight(frame));
+      const syncGeneratedFrames = () => {
+        frame.querySelectorAll("iframe").forEach(iframe => {
+          if (observedIframes.has(iframe)) return;
+          observedIframes.add(iframe);
+          iframeResizeObserver.observe(iframe);
+        });
+        resizeFacebookEmbed(frame, container, post.url);
+      };
+      const mutationObserver = new MutationObserver(syncGeneratedFrames);
       mutationObserver.observe(frame, { childList: true, subtree: true });
       container._embedResizeObserver = resizeObserver;
+      container._embedIframeResizeObserver = iframeResizeObserver;
       container._embedMutationObserver = mutationObserver;
       container._embedResizeTimeout = () => {
         if (resizeTimeout !== null) window.clearTimeout(resizeTimeout);
@@ -1177,6 +1215,7 @@
     feed.querySelectorAll(".embed-shell").forEach(shell => {
       state.embedObserver?.unobserve(shell);
       shell._embedResizeObserver?.disconnect();
+      shell._embedIframeResizeObserver?.disconnect();
       shell._embedMutationObserver?.disconnect();
       shell._embedResizeTimeout?.();
     });
