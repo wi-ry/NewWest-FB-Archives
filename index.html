@@ -119,6 +119,10 @@
     .export-button:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
     .export-button:active{background:#dce8fa}
     .date-filter{width:100%;min-width:0;min-height:44px;border:1px solid #d0d5dd;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink)}
+    .date-filter{color-scheme:light;accent-color:var(--accent);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+    .date-filter:hover{border-color:var(--accent)}
+    .date-filter:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    :root[data-theme="dark"] .date-filter{color-scheme:dark;accent-color:var(--accent)}
     .pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0}
     .pagination[hidden]{display:none}
     .pagination-button{border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer}
