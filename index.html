@@ -430,6 +430,7 @@
   window.__fbEmbedMode = ["current", "video220"].includes(requestedEmbedMode)
     ? requestedEmbedMode
     : "current";
+  window.__fbEmbedModeExplicit = ["current", "video220"].includes(requestedEmbedMode);
   // The collector currently stores this Reel under its post permalink.
   // Keep the Reel URL as a rendering override without changing the archive record.
   const VIDEO_URL_OVERRIDES = new Map([
@@ -1067,7 +1068,7 @@
     if (state.pageSize !== 10) params.set("limit", String(state.pageSize));
     if (state.targetPostUrl) params.set("post", state.targetPostUrl);
     if (window.__fbEmbedDebug) params.set("debug", "1");
-    if (window.__fbEmbedMode !== "current") params.set("embed", window.__fbEmbedMode);
+    if (window.__fbEmbedModeExplicit) params.set("embed", window.__fbEmbedMode);
     const queryString = params.toString();
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
     window.history.replaceState(null, "", nextUrl);
