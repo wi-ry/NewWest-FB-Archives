@@ -35,7 +35,7 @@ function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
 
   if (
     typeof url !== "string" ||
-    !(description === null || typeof description === "string") ||
+    !(description === undefined || description === null || typeof description === "string") ||
     !(publishedDate === null || typeof publishedDate === "string") ||
     (publishedAt !== undefined && !(publishedAt === null || typeof publishedAt === "string")) ||
     typeof addedAt !== "string" ||
