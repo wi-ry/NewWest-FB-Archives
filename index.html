@@ -7,20 +7,6 @@
   <meta name="description" content="An independent archive of selected public Facebook posts.">
   <link rel="icon" type="image/svg+xml" href="./assets/post-icon.svg">
   <title>New West Facebook Post Archive</title>
-  <script>
-    (() => {
-      try {
-        const saved = localStorage.getItem("nwfba-theme");
-        const theme = ["light", "dark", "system"].includes(saved) ? saved : "system";
-        const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
-        document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.documentElement.dataset.themePreference = theme;
-      } catch {
-        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.dataset.themePreference = "system";
-      }
-    })();
-  </script>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
@@ -34,7 +20,34 @@
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
-    .archive-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start;position:sticky;top:0;z-index:20;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;box-shadow:0 5px 16px #17203312}.search-panel,.filter-panel{min-width:0}.search-panel{align-self:center}.filter-panel{border-left:1px solid var(--line);padding-left:20px}.archive-controls .filter-section-label{margin:0 0 7px}.archive-controls .source-filter{margin-bottom:12px}.archive-controls .search-options{margin:8px 0 0}.archive-controls .date-filters{margin-bottom:10px}.archive-controls .toolbar{margin:0}
+    .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .floating-toolbar{position:fixed;z-index:1000;top:0;left:0;width:100%;padding:0 24px 13px;background:#172554;color:#fff;border:0;border-bottom:4px solid #d7a94b;border-radius:0 0 10px 10px;box-shadow:0 8px 24px #17203330;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:opacity .22s ease,transform .28s ease,visibility .22s}
+    .floating-toolbar.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+    .floating-toolbar-row{display:flex;align-items:center;gap:12px;max-width:1392px;height:42px;min-height:42px;margin:13px auto 0}
+    .floating-source-filter{display:flex;align-items:center;align-self:center;flex:1;flex-wrap:nowrap;min-width:0;width:0;height:42px;min-height:42px;margin:0;padding:0;border:0;gap:7px;overflow-x:auto;scrollbar-width:none}
+    .floating-source-filter label{align-self:center}
+    .floating-search-panel{align-self:center;height:42px;align-items:center}
+    .floating-search-button{align-self:center;margin:0}
+    .floating-source-filter label{display:inline-flex;align-items:center;justify-content:center;flex:none;height:42px;min-height:42px;padding:0 11px;line-height:1;white-space:nowrap;font-size:.82rem;background:transparent;border-color:#aab9d2;color:#fff}
+    .floating-source-filter label:has(input:checked){background:#d7a94b;border-color:#d7a94b;color:#172554}
+    .floating-source-filter label:has(input:focus-visible){outline-color:#fff}
+    .floating-source-filter legend{display:none}
+    .floating-search-button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;cursor:pointer}.floating-search-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .floating-search-button:hover{background:#e5bd69}.floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    .floating-search-panel{display:flex;flex:0 1 280px;min-width:0;margin:0;animation:search-reveal .18s ease-out}
+    .floating-search-panel[hidden]{display:none}
+    .floating-search-panel .search{display:block;width:100%;height:42px;min-height:42px;margin:0;padding:8px 11px;border-color:#aab9d2}
+    @keyframes search-reveal{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:720px){.floating-toolbar{padding:0 10px 13px}.floating-toolbar-row{height:38px;min-height:38px;margin-top:13px;align-items:center;gap:7px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-source-filter{height:38px;min-height:38px}.floating-source-filter label{height:38px;min-height:38px;padding:0 9px}.floating-toolbar-row{height:38px;min-height:38px}.floating-search-panel{height:38px}.floating-search-button{width:38px;height:38px}.floating-search-panel{flex-basis:clamp(120px,34vw,220px)}.floating-search-panel .search{height:38px;min-height:38px;padding:7px 8px;font-size:.9rem}}
+    @media(prefers-reduced-motion:reduce){.floating-toolbar{transition:none}}
+    .floating-toolbar-row{flex-direction:row-reverse;justify-content:space-between}
+    .floating-search-panel{display:flex;flex:0 1 360px;min-width:180px;margin:0;animation:none}
+    .floating-search-panel[hidden]{display:flex!important}
+    .floating-search-panel .search{width:100%}
+    .floating-search-button{display:none}
+    .floating-source-filter{flex:0 1 auto;width:auto;justify-content:flex-end}
+    @media(max-width:720px){.floating-toolbar{padding:0 14px 10px}.floating-toolbar-row{flex-direction:row;gap:8px}.floating-search-panel{flex:1 1 40%;min-width:120px}.floating-source-filter{flex:1 1 auto;justify-content:flex-start}.floating-source-filter label{font-size:.72rem;padding:0 7px}}
+
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
     .advanced-tools summary::-webkit-details-marker{display:none}
@@ -63,6 +76,9 @@
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+    /* Keep the floating copy independent of the original filter styles below. */
+    .floating-toolbar .floating-source-filter{margin:0;flex-wrap:nowrap}
+    @media(max-width:720px){.floating-toolbar .floating-source-filter label{padding:0 9px;font-size:.76rem}}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;margin:12px 0 10px}.toolbar .sort{width:100%;min-width:0}
@@ -111,34 +127,9 @@
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
-    @media(max-width:900px){.archive-layout,.archive-controls{grid-template-columns:1fr}.stats-sidebar{position:static}.filter-panel{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{position:static;padding:12px;gap:14px}.filter-panel{padding-top:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
+    @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.stats-sidebar{position:static}}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-
-    :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
-    :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
-    :root[data-theme="dark"] .archive-controls,:root[data-theme="dark"] .advanced-tools,:root[data-theme="dark"] .advanced-tools summary,:root[data-theme="dark"] .coverage-overview,:root[data-theme="dark"] .export-overview,:root[data-theme="dark"] .activity-overview,:root[data-theme="dark"] .state{background:var(--card);color:var(--ink);border-color:var(--line)}
-    :root[data-theme="dark"] .advanced-tools-content,:root[data-theme="dark"] .comments,:root[data-theme="dark"] .post-footer{border-color:var(--line)}
-    :root[data-theme="dark"] .search,:root[data-theme="dark"] .sort,:root[data-theme="dark"] .date-filter,:root[data-theme="dark"] .exact-phrase-toggle,:root[data-theme="dark"] .pagination-button{background:#202b3b;color:var(--ink);border-color:#465368}
-    :root[data-theme="dark"] .exact-phrase-toggle{color:var(--ink)}
-    :root[data-theme="dark"] .exact-phrase-toggle:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
-    :root[data-theme="dark"] .source-filter label{background:#202b3b;color:var(--ink);border-color:#465368}
-    :root[data-theme="dark"] .source-filter label:has(input:checked){background:#315b91;border-color:#4779b7;color:#fff}
-    :root[data-theme="dark"] .filter-section-label,:root[data-theme="dark"] .embed-label{color:var(--muted)}
-    :root[data-theme="dark"] .comment{background:#202b3b;color:var(--ink)}
-    :root[data-theme="dark"] .embed-shell{background:#172131;border-color:var(--line)}
-    :root[data-theme="dark"] .notice{background:#3a2c19;border-color:#70532b;color:#f2c078}
-    :root[data-theme="dark"] .activity-track{background:#303b4c}
-    :root[data-theme="dark"] .activity-bar{background:#78aaf0}
-    :root[data-theme="dark"] .avatar{background:#263b59}
-    :root[data-theme="dark"] .search-highlight{background:#705b20;color:#fff2c2}
-    :root[data-theme="dark"] .export-button{background:#202b3b;color:var(--ink);border-color:#465368}
-    :root[data-theme="dark"] .export-button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
-    .header-inner{position:relative}
-    .theme-toggle{position:absolute;right:24px;top:24px;border:1px solid #8fa5c7;border-radius:999px;background:#233766;color:#fff;padding:8px 12px;font-size:.82rem;font-weight:650;cursor:pointer}
-    .theme-toggle:hover{background:#304b82}
-    .theme-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
-    @media(max-width:720px){.theme-toggle{top:18px;right:18px;padding:7px 10px}.header-inner{padding-right:18px}.eyebrow{padding-right:125px}}
   </style>
 </head>
 <body>
@@ -147,57 +138,72 @@
       <div class="eyebrow">Independent public-post index</div>
       <h1><a href="./" aria-label="New West Facebook Post Archive home">New West Facebook Post Archive</a></h1>
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
-      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: System. Activate to change theme." title="Change colour theme">Theme: System</button>
     </div>
   </header>
+  <div class="floating-toolbar" id="floating-toolbar" aria-label="Quick archive filters" aria-hidden="true">
+    <div class="floating-toolbar-row">
+      <div class="floating-search-panel" id="floating-search-panel">
+        <label class="sr-only" for="floating-search">Search posts from selected sources</label>
+        <input class="search" id="floating-search" type="search" placeholder="Search selected sources…" autocomplete="off">
+      </div>
+      <fieldset class="source-filter floating-source-filter" aria-label="Show posts from">
+        <legend>Show posts from</legend>
+        <label><input type="checkbox" data-floating-source="nwp" checked> NWP</label>
+        <label><input type="checkbox" data-floating-source="profile" checked> Mayor</label>
+        <label><input type="checkbox" data-floating-source="city" checked> City</label>
+        <label><input type="checkbox" data-floating-source="community" checked> Community First</label>
+      </fieldset>
+    </div>
+  </div>
   <main>
-    <section class="archive-controls" aria-label="Search and filter archived posts">
-      <div class="search-panel">
-        <label class="filter-section-label" for="search">Search posts</label>
-        <div class="primary-search-row">
-          <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
-        </div>
-        <div class="search-options">
-          <label class="sr-only" for="search-in">Search fields</label>
-          <select class="sort" id="search-in" aria-label="Search fields">
-            <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
-          </select>
-          <label class="exact-phrase-toggle" for="exact-phrase"><input id="exact-phrase" type="checkbox"><span>Match exact phrase</span></label>
-        </div>
+    <section class="archive-controls" aria-label="Filter archived posts">
+      <fieldset class="source-filter">
+        <legend>Show posts from</legend>
+        <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
+        <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
+        <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
+        <label><input type="checkbox" name="source" value="community" checked> Community First</label>
+      </fieldset>
+      <div class="primary-search-row">
+        <label class="sr-only" for="search">Search posts from selected sources</label>
+        <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
       </div>
-      <div class="filter-panel">
-        <fieldset class="source-filter">
-          <legend>Show posts from</legend>
-          <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
-          <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
-          <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
-          <label><input type="checkbox" name="source" value="community" checked> Community First</label>
-        </fieldset>
-        <div class="filter-section-label">Date range</div>
-        <div class="date-filters">
-          <label class="sr-only" for="year-filter">Filter posts by year</label>
-          <select class="date-filter" id="year-filter"><option value="">All years</option></select>
-          <label class="sr-only" for="month-filter">Filter posts by month</label>
-          <select class="date-filter" id="month-filter">
-            <option value="">All months</option><option value="01">January</option><option value="02">February</option>
-            <option value="03">March</option><option value="04">April</option><option value="05">May</option>
-            <option value="06">June</option><option value="07">July</option><option value="08">August</option>
-            <option value="09">September</option><option value="10">October</option><option value="11">November</option>
-            <option value="12">December</option>
-          </select>
-          <label class="sr-only" for="start-date">Published on or after</label>
-          <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
-          <label class="sr-only" for="end-date">Published on or before</label>
-          <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
-        </div>
-        <div class="filter-section-label sort-section-label">Sort</div>
-        <div class="toolbar">
-          <label class="sr-only" for="sort">Sort posts</label>
-          <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-          <label class="sr-only" for="group-by">Group results</label>
-          <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-        </div>
+      <div class="search-options">
+        <label class="sr-only" for="search-in">Search fields</label>
+        <select class="sort" id="search-in" aria-label="Search fields">
+          <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
+        </select>
+        <label class="exact-phrase-toggle" for="exact-phrase"><input id="exact-phrase" type="checkbox"><span>Match exact phrase</span></label>
       </div>
+      <details class="advanced-tools">
+        <summary>Filters and Sort</summary>
+        <div class="advanced-tools-content">
+          <div class="filter-section-label">Filters</div>
+          <div class="date-filters">
+            <label class="sr-only" for="year-filter">Filter posts by year</label>
+            <select class="date-filter" id="year-filter"><option value="">All years</option></select>
+            <label class="sr-only" for="month-filter">Filter posts by month</label>
+            <select class="date-filter" id="month-filter">
+              <option value="">All months</option><option value="01">January</option><option value="02">February</option>
+              <option value="03">March</option><option value="04">April</option><option value="05">May</option>
+              <option value="06">June</option><option value="07">July</option><option value="08">August</option>
+              <option value="09">September</option><option value="10">October</option><option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+            <label class="sr-only" for="start-date">Published on or after</label>
+            <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
+            <label class="sr-only" for="end-date">Published on or before</label>
+            <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+          </div>
+          <div class="filter-section-label sort-section-label">Sort</div>
+          <div class="toolbar">
+            <label class="sr-only" for="sort">Sort posts</label>
+            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+            <label class="sr-only" for="group-by">Group results</label>
+            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
+          </div>
+        </div>
+      </details>
     </section>
     <div class="archive-layout">
       <div class="posts-column">
@@ -258,33 +264,6 @@
       avatar: "https://scontent.fyvr3-1.fna.fbcdn.net/v/t39.30808-6/905451736_1194404909917398_696517467410803657_n.avif?stp=dst-jpg_tt6&cstp=mx1081x1081&ctp=s1081x1081&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=BlEJ7ZQgrVoQ7kNvwE0h_MB&_nc_oc=AdpNAPf3t_SzpDNjKN-hFj1Luc3B6qsiHy5dyjkSuAT1mwwJ_YU8KUE_K1wIAYlp2_k&_nc_zt=23&_nc_ht=scontent.fyvr3-1.fna&_nc_gid=IeaxlgRdgvi3bTkClTL5Qg&_nc_ss=7b3a8&oh=00_AQV-BpIqr9g1c76RucQbh3c9XBcrxE50AWUSKmh_35KXwg&oe=6B27E534"
     }
   };
-
-  const themeButton = document.getElementById("theme-toggle");
-  const themeOptions = ["system", "light", "dark"];
-  const themeLabels = { system: "System", light: "Light", dark: "Dark" };
-  function applyTheme(preference, persist = false) {
-    const validPreference = themeOptions.includes(preference) ? preference : "system";
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    const isDark = validPreference === "dark" || (validPreference === "system" && prefersDark);
-    document.documentElement.dataset.theme = isDark ? "dark" : "light";
-    document.documentElement.dataset.themePreference = validPreference;
-    themeButton.textContent = "Theme: " + themeLabels[validPreference];
-    themeButton.setAttribute("aria-label", "Theme: " + themeLabels[validPreference] + ". Activate to change theme.");
-    themeButton.title = "Current theme: " + themeLabels[validPreference] + ". Activate to change theme.";
-    if (persist) {
-      try { localStorage.setItem("nwfba-theme", validPreference); } catch { /* Storage may be unavailable. */ }
-    }
-  }
-  applyTheme(document.documentElement.dataset.themePreference || "system");
-  themeButton.addEventListener("click", () => {
-    const current = document.documentElement.dataset.themePreference || "system";
-    const next = themeOptions[(themeOptions.indexOf(current) + 1) % themeOptions.length];
-    applyTheme(next, true);
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
-    if ((document.documentElement.dataset.themePreference || "system") === "system") applyTheme("system");
-  });
-
   const PAGE_SIZE = 10;
   const state = {
     archives: {
@@ -958,13 +937,64 @@
   };
   document.querySelectorAll('input[name="source"]').forEach(input =>
     input.addEventListener("change", () => {
+      syncFloatingControls();
       state.page = 1;
       updateYearOptions();
       syncFiltersToUrl();
       renderCombined();
     })
   );
-  document.getElementById("search").addEventListener("input", resetAndRender);
+  const floatingToolbar = document.getElementById("floating-toolbar");
+  const floatingSearchPanel = document.getElementById("floating-search-panel");
+  const floatingSearch = document.getElementById("floating-search");
+
+  function syncFloatingSources() {
+    document.querySelectorAll("[data-floating-source]").forEach(input => {
+      const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
+      if (source) input.checked = source.checked;
+    });
+  }
+
+  function syncFloatingSearch() {
+    document.getElementById("search").value = floatingSearch.value;
+  }
+
+  document.querySelectorAll("[data-floating-source]").forEach(input =>
+    input.addEventListener("change", () => {
+      const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
+      if (source) {
+        source.checked = input.checked;
+        source.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+    })
+  );
+
+  floatingSearch.addEventListener("input", () => {
+    syncFloatingSearch();
+    document.getElementById("search").dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  // Target the original filter group explicitly; the floating toolbar has its own copy.
+  const sourceSection = document.querySelector(".archive-controls > .source-filter");
+  function syncFloatingControls() {
+    syncFloatingSources();
+    floatingSearch.value = document.getElementById("search").value;
+    floatingSearchPanel.hidden = false;
+  }
+  function updateFloatingToolbar() {
+    const shouldShow = sourceSection.getBoundingClientRect().bottom <= 0;
+    floatingToolbar.classList.toggle("is-visible", shouldShow);
+    floatingToolbar.setAttribute("aria-hidden", String(!shouldShow));
+  }
+  window.addEventListener("scroll", updateFloatingToolbar, { passive: true });
+  window.addEventListener("resize", updateFloatingToolbar);
+  syncFloatingControls();
+  updateFloatingToolbar();
+
+  document.getElementById("search").addEventListener("input", () => {
+    floatingSearch.value = document.getElementById("search").value;
+    resetAndRender();
+  });
   document.getElementById("search-in").addEventListener("change", resetAndRender);
   document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
