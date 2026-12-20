@@ -7,6 +7,20 @@
   <meta name="description" content="An independent archive of selected public Facebook posts.">
   <link rel="icon" type="image/svg+xml" href="./assets/post-icon.svg">
   <title>New West Facebook Post Archive</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("nwfba-theme");
+        const theme = ["light", "dark", "system"].includes(saved) ? saved : "system";
+        const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themePreference = theme;
+      } catch {
+        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.themePreference = "system";
+      }
+    })();
+  </script>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
@@ -100,6 +114,31 @@
     @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.stats-sidebar{position:static}}
     @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+
+    :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
+    :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+    :root[data-theme="dark"] .archive-controls,:root[data-theme="dark"] .advanced-tools,:root[data-theme="dark"] .advanced-tools summary,:root[data-theme="dark"] .coverage-overview,:root[data-theme="dark"] .export-overview,:root[data-theme="dark"] .activity-overview,:root[data-theme="dark"] .state{background:var(--card);color:var(--ink);border-color:var(--line)}
+    :root[data-theme="dark"] .advanced-tools-content,:root[data-theme="dark"] .comments,:root[data-theme="dark"] .post-footer{border-color:var(--line)}
+    :root[data-theme="dark"] .search,:root[data-theme="dark"] .sort,:root[data-theme="dark"] .date-filter,:root[data-theme="dark"] .exact-phrase-toggle,:root[data-theme="dark"] .pagination-button{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .exact-phrase-toggle{color:var(--ink)}
+    :root[data-theme="dark"] .exact-phrase-toggle:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+    :root[data-theme="dark"] .source-filter label{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .source-filter label:has(input:checked){background:#315b91;border-color:#4779b7;color:#fff}
+    :root[data-theme="dark"] .filter-section-label,:root[data-theme="dark"] .embed-label{color:var(--muted)}
+    :root[data-theme="dark"] .comment{background:#202b3b;color:var(--ink)}
+    :root[data-theme="dark"] .embed-shell{background:#172131;border-color:var(--line)}
+    :root[data-theme="dark"] .notice{background:#3a2c19;border-color:#70532b;color:#f2c078}
+    :root[data-theme="dark"] .activity-track{background:#303b4c}
+    :root[data-theme="dark"] .activity-bar{background:#78aaf0}
+    :root[data-theme="dark"] .avatar{background:#263b59}
+    :root[data-theme="dark"] .search-highlight{background:#705b20;color:#fff2c2}
+    :root[data-theme="dark"] .export-button{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .export-button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+    .header-inner{position:relative}
+    .theme-toggle{position:absolute;right:24px;top:24px;border:1px solid #8fa5c7;border-radius:999px;background:#233766;color:#fff;padding:8px 12px;font-size:.82rem;font-weight:650;cursor:pointer}
+    .theme-toggle:hover{background:#304b82}
+    .theme-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    @media(max-width:720px){.theme-toggle{top:18px;right:18px;padding:7px 10px}.header-inner{padding-right:18px}.eyebrow{padding-right:125px}}
   </style>
 </head>
 <body>
@@ -108,6 +147,7 @@
       <div class="eyebrow">Independent public-post index</div>
       <h1><a href="./" aria-label="New West Facebook Post Archive home">New West Facebook Post Archive</a></h1>
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
+      <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Theme: System. Activate to change theme." title="Change colour theme">Theme: System</button>
     </div>
   </header>
   <main>
@@ -219,6 +259,33 @@
       avatar: "https://scontent.fyvr3-1.fna.fbcdn.net/v/t39.30808-6/905451736_1194404909917398_696517467410803657_n.avif?stp=dst-jpg_tt6&cstp=mx1081x1081&ctp=s1081x1081&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=BlEJ7ZQgrVoQ7kNvwE0h_MB&_nc_oc=AdpNAPf3t_SzpDNjKN-hFj1Luc3B6qsiHy5dyjkSuAT1mwwJ_YU8KUE_K1wIAYlp2_k&_nc_zt=23&_nc_ht=scontent.fyvr3-1.fna&_nc_gid=IeaxlgRdgvi3bTkClTL5Qg&_nc_ss=7b3a8&oh=00_AQV-BpIqr9g1c76RucQbh3c9XBcrxE50AWUSKmh_35KXwg&oe=6B27E534"
     }
   };
+
+  const themeButton = document.getElementById("theme-toggle");
+  const themeOptions = ["system", "light", "dark"];
+  const themeLabels = { system: "System", light: "Light", dark: "Dark" };
+  function applyTheme(preference, persist = false) {
+    const validPreference = themeOptions.includes(preference) ? preference : "system";
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const isDark = validPreference === "dark" || (validPreference === "system" && prefersDark);
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    document.documentElement.dataset.themePreference = validPreference;
+    themeButton.textContent = "Theme: " + themeLabels[validPreference];
+    themeButton.setAttribute("aria-label", "Theme: " + themeLabels[validPreference] + ". Activate to change theme.");
+    themeButton.title = "Current theme: " + themeLabels[validPreference] + ". Activate to change theme.";
+    if (persist) {
+      try { localStorage.setItem("nwfba-theme", validPreference); } catch { /* Storage may be unavailable. */ }
+    }
+  }
+  applyTheme(document.documentElement.dataset.themePreference || "system");
+  themeButton.addEventListener("click", () => {
+    const current = document.documentElement.dataset.themePreference || "system";
+    const next = themeOptions[(themeOptions.indexOf(current) + 1) % themeOptions.length];
+    applyTheme(next, true);
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    if ((document.documentElement.dataset.themePreference || "system") === "system") applyTheme("system");
+  });
+
   const PAGE_SIZE = 10;
   const state = {
     archives: {
