@@ -1538,14 +1538,17 @@
       );
     });
 
-    panel.textContent = lines.join("\n");
+    const nextText = lines.join("\n");
+    if (panel.textContent !== nextText) panel.textContent = nextText;
   }
 
   update();
   window.setInterval(update, 500);
   window.addEventListener("resize", update, { passive: true });
   window.addEventListener("scroll", update, { passive: true });
-  const observer = new MutationObserver(update);
+  const observer = new MutationObserver(records => {
+    if (records.some(record => !panel.contains(record.target))) update();
+  });
   observer.observe(document.body, { childList: true, subtree: true });
 })();
 </script>
