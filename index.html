@@ -360,9 +360,9 @@
                   <option value="12">December</option>
                 </select>
                 <label class="sr-only" for="start-date">Published on or after</label>
-                <input class="date-filter" id="start-date" type="text" inputmode="none" placeholder="Choose start date" aria-label="Published on or after" autocomplete="off">
+                <input class="date-filter" id="start-date" type="text" placeholder="Choose start date" aria-label="Published on or after" autocomplete="off">
                 <label class="sr-only" for="end-date">Published on or before</label>
-                <input class="date-filter" id="end-date" type="text" inputmode="none" placeholder="Choose end date" aria-label="Published on or before" autocomplete="off">
+                <input class="date-filter" id="end-date" type="text" placeholder="Choose end date" aria-label="Published on or before" autocomplete="off">
               </div>
               <div class="filter-section-label sort-section-label">Sort</div>
               <div class="toolbar">
@@ -1288,9 +1288,8 @@
       if (picker.altInput) picker.altInput.setAttribute("aria-label", label);
     });
   } else {
-    document.querySelectorAll(".date-filter").forEach(input => {
+    document.querySelectorAll("#start-date, #end-date").forEach(input => {
       input.type = "date";
-      input.removeAttribute("inputmode");
       input.removeAttribute("placeholder");
     });
   }
