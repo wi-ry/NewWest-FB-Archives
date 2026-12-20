@@ -181,7 +181,7 @@
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
-    .embed-frame,.embed-frame .fb-post,.embed-frame .fb-video{display:block;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
+    .embed-frame{position:relative;display:block;width:100%;max-width:100%;min-width:0;overflow:hidden}.embed-frame,.embed-frame .fb-post,.embed-frame .fb-video{display:block;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}.embed-mobile-link{display:none}
     .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
     .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -267,6 +267,18 @@
       .floating-toolbar .floating-source-filter>label{height:38px;min-height:38px;padding:0 9px;font-size:.76rem}
     }
 
+    /* Mobile overrides must follow the higher-specificity toolbar alignment rules above. */
+    @media(max-width:720px){
+      .floating-toolbar .floating-toolbar-row{height:auto;min-height:0;flex-wrap:wrap;gap:8px;padding:8px 12px;overflow:hidden}
+      .floating-toolbar .floating-search-panel{flex:1 1 100%;width:100%;max-width:none;min-width:0;height:38px;min-height:38px}
+      .floating-toolbar .floating-search-panel>.search{height:38px;min-height:38px;padding:7px 8px}
+      .floating-toolbar .floating-search-button{flex:0 0 38px;width:38px;height:38px;min-height:38px}
+      .floating-toolbar .floating-source-filter{flex:1 1 100%;flex-wrap:wrap;width:100%;max-width:100%;height:auto;min-height:0;gap:6px;overflow:visible}
+      .floating-toolbar .floating-source-filter>label{height:34px;min-height:34px;padding:0 9px;font-size:.76rem}
+      .embed-frame iframe{pointer-events:none}
+      .embed-mobile-link{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:linear-gradient(transparent 65%,rgba(23,32,51,.58));color:#fff;text-decoration:none;font-size:.82rem;font-weight:700;text-shadow:0 1px 3px #000;touch-action:pan-y}
+      .embed-mobile-link span{padding:7px 11px;border-radius:999px;background:rgba(23,37,84,.9);border:1px solid rgba(255,255,255,.65)}
+    }
     /* Give archived comments a quiet pull-quote treatment without changing related-post cards. */
     .comments:not(.related-posts) .comment{
       position:relative;
@@ -649,7 +661,17 @@
       }
       plugin.setAttribute("data-show-text", "true");
       plugin.setAttribute("data-allowfullscreen", "true");
-      frame.append(plugin);
+      if (window.matchMedia("(max-width: 720px)").matches) {
+        const mobileLink = makeElement("a", "embed-mobile-link");
+        mobileLink.href = post.url;
+        mobileLink.target = "_blank";
+        mobileLink.rel = "noopener noreferrer";
+        mobileLink.setAttribute("aria-label", "Open this Facebook post");
+        mobileLink.append(makeElement("span", "", "Open on Facebook"));
+        frame.append(plugin, mobileLink);
+      } else {
+        frame.append(plugin);
+      }
       container.replaceChildren(frame);
       window.FB.XFBML.parse(frame);
     } catch (error) {
@@ -1268,13 +1290,14 @@
     document.getElementById("search").dispatchEvent(new Event("input", { bubbles: true }));
   });
   const sourceSection = document.querySelector(".source-filter-section");
+  const primarySearchPanel = document.querySelector(".archive-search-panel");
   sourceSection.addEventListener("change", syncFloatingSources);
   function syncFloatingControls() {
     syncFloatingSources();
     floatingSearch.value = document.getElementById("search").value;
   }
   function updateFloatingToolbar() {
-    const shouldShow = sourceSection && sourceSection.getBoundingClientRect().bottom <= 0;
+    const shouldShow = primarySearchPanel && primarySearchPanel.getBoundingClientRect().bottom <= 0;
     floatingToolbar.classList.toggle("is-visible", Boolean(shouldShow));
     floatingToolbar.setAttribute("aria-hidden", String(!shouldShow));
   }
