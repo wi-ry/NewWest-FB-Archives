@@ -1462,5 +1462,92 @@
   Promise.all(Object.keys(ARCHIVES).map(loadArchive)).then(navigateToTargetPost);
 })();
 </script>
+
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("debug") !== "1") return;
+
+  const panel = document.createElement("pre");
+  panel.id = "facebook-embed-debug";
+  panel.setAttribute("aria-label", "Facebook embed layout diagnostics");
+  panel.style.cssText = [
+    "position:fixed", "left:0", "right:0", "bottom:0", "z-index:2147483647",
+    "box-sizing:border-box", "max-height:45vh", "overflow:auto", "margin:0",
+    "padding:8px", "background:rgba(0,0,0,.88)", "color:#9cff9c",
+    "font:11px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace",
+    "white-space:pre-wrap", "overflow-wrap:anywhere", "pointer-events:none"
+  ].join(";");
+  document.body.append(panel);
+
+  const dimensions = element => {
+    if (!element) return "-";
+    const rect = element.getBoundingClientRect();
+    return Math.round(rect.width) + "x" + Math.round(rect.height);
+  };
+  const round = value => Math.round(value * 10) / 10;
+
+  function update() {
+    const lines = [
+      "FACEBOOK EMBED DEBUG (debug=1)",
+      "viewport=" + innerWidth + "x" + innerHeight +
+        " documentScrollWidth=" + document.documentElement.scrollWidth +
+        " bodyScrollWidth=" + document.body.scrollWidth
+    ];
+
+    const shells = [...document.querySelectorAll(".embed-shell")]
+      .filter(shell => {
+        const rect = shell.getBoundingClientRect();
+        return rect.bottom > 0 && rect.top < innerHeight;
+      })
+      .slice(0, 3);
+
+    if (!shells.length) lines.push("No visible .embed-shell elements");
+
+    shells.forEach((shell, index) => {
+      const frame = shell.querySelector(".embed-frame");
+      const plugin = frame?.querySelector(".fb-post,.fb-video,.fb_iframe_widget");
+      const iframe = frame?.querySelector("iframe");
+      const shellStyle = getComputedStyle(shell);
+      const frameStyle = frame ? getComputedStyle(frame) : null;
+      const iframeStyle = iframe ? getComputedStyle(iframe) : null;
+      const shellRect = shell.getBoundingClientRect();
+      const shellContentWidth = shellRect.width -
+        parseFloat(shellStyle.paddingLeft || 0) -
+        parseFloat(shellStyle.paddingRight || 0) -
+        parseFloat(shellStyle.borderLeftWidth || 0) -
+        parseFloat(shellStyle.borderRightWidth || 0);
+
+      lines.push(
+        "",
+        "#" + (index + 1) + " shell=" + dimensions(shell) +
+          " contentWidth=" + round(shellContentWidth) +
+          " scrollWidth=" + shell.scrollWidth,
+        "frame=" + dimensions(frame) +
+          " inlineHeight=" + (frame?.style.height || "-") +
+          " scrollWidth=" + (frame?.scrollWidth ?? "-"),
+        "plugin=" + dimensions(plugin) +
+          " iframe=" + dimensions(iframe),
+        "iframe attrs=" + (iframe ? (iframe.getAttribute("width") || "?") +
+          "x" + (iframe.getAttribute("height") || "?") : "-") +
+          " computedWidth=" + (iframeStyle?.width || "-") +
+          " computedHeight=" + (iframeStyle?.height || "-"),
+        "shell/frame overflowX=" + shellStyle.overflowX + "/" +
+          (frameStyle?.overflowX || "-") +
+          " iframe display=" + (iframeStyle?.display || "-")
+      );
+    });
+
+    panel.textContent = lines.join("\n");
+  }
+
+  update();
+  window.setInterval(update, 500);
+  window.addEventListener("resize", update, { passive: true });
+  window.addEventListener("scroll", update, { passive: true });
+  const observer = new MutationObserver(update);
+  observer.observe(document.body, { childList: true, subtree: true });
+})();
+</script>
 </body>
 </html>
