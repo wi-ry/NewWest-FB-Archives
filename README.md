@@ -54,7 +54,7 @@ Records contain Facebook permalinks, descriptions, publication dates/timestamps 
 
 ## Collecting posts
 
-The collector is in `collector/` and uses the [fbtool project](https://github.com/mharizanov/fbtool) to collect the four feeds and export them to the JSONL files above. It requires Node.js 22+, npm, Python 3.11+, Google Chrome, and a manually authenticated local Facebook browser profile.
+The collector is in `collector/` and uses the [fbtool project](https://github.com/mharizanov/fbtool) to collect the four feeds and export them to the JSONL files above. It requires Node.js 22+, npm, Python 3.15+, Google Chrome, and a manually authenticated local Facebook browser profile.
 
 See [collector/README.md](collector/README.md) for setup, login, collection, archive format, and optional publishing instructions. The browser profile and local database are excluded from Git; do not commit or share them. Facebook may expire sessions or require additional verification. The collector does not bypass login challenges, CAPTCHAs, access controls, or anti-automation measures.
 
