@@ -31,10 +31,10 @@
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
-    .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
-    .archive-controls-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(320px,1fr);align-items:stretch}
-    .archive-search-column{min-width:0;padding:0 22px 0 0}
-    .archive-filter-column{min-width:0;padding:0 0 0 22px;border-left:1px solid #cbd2dc}
+    .archive-controls,.archive-controls-grid{display:contents}
+    .archive-search-column,.archive-filter-column{min-width:0;background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start}
+    .archive-search-column{grid-column:1;grid-row:1}
+    .archive-filter-column{grid-column:2;grid-row:1}
     .archive-controls-heading{font-size:1rem;line-height:1.3;margin:0 0 12px;font-weight:750}
     .archive-controls .source-filter{margin-bottom:12px}
     .archive-controls .primary-search-row{margin-top:0}
@@ -43,7 +43,7 @@
     .archive-controls .advanced-tools-content{padding:0;border:0}
     .archive-controls .date-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
     .archive-controls .toolbar{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0}
-    @media(max-width:820px){.archive-controls-grid{grid-template-columns:1fr}.archive-search-column{padding:0 0 18px}.archive-filter-column{padding:18px 0 0;border-left:0;border-top:1px solid #cbd2dc}}
+    @media(max-width:820px){.archive-search-column,.archive-filter-column,.posts-column,.stats-sidebar{grid-column:1;grid-row:auto}.archive-search-column,.archive-filter-column{padding:14px}}
     @media(max-width:720px){.archive-controls .source-filter{gap:8px}.archive-controls .search-options{margin-bottom:0}.archive-controls .date-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
@@ -62,8 +62,8 @@
     .exact-phrase-toggle:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
     .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .archive-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}
-    .posts-column{min-width:0}
-    .stats-sidebar{min-width:0;display:grid;gap:16px;position:sticky;top:16px}
+    .posts-column{grid-column:1;grid-row:2;min-width:0}
+    .stats-sidebar{grid-column:2;grid-row:2;min-width:0;display:grid;gap:16px;position:sticky;top:16px}
     .stats-sidebar .coverage-overview,.stats-sidebar .activity-overview{margin:0}
     .stats-sidebar .coverage-grid{grid-template-columns:1fr}
     .stats-sidebar .activity-row{grid-template-columns:82px minmax(0,1fr) 34px;gap:7px}
@@ -134,7 +134,7 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
     :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
     :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
-    :root[data-theme="dark"] .archive-controls,:root[data-theme="dark"] .advanced-tools,:root[data-theme="dark"] .advanced-tools summary,:root[data-theme="dark"] .coverage-overview,:root[data-theme="dark"] .export-overview,:root[data-theme="dark"] .activity-overview,:root[data-theme="dark"] .state{background:var(--card);color:var(--ink);border-color:var(--line)}
+    :root[data-theme="dark"] .archive-search-column,:root[data-theme="dark"] .archive-filter-column,:root[data-theme="dark"] .advanced-tools,:root[data-theme="dark"] .advanced-tools summary,:root[data-theme="dark"] .coverage-overview,:root[data-theme="dark"] .export-overview,:root[data-theme="dark"] .activity-overview,:root[data-theme="dark"] .state{background:var(--card);color:var(--ink);border-color:var(--line)}
     :root[data-theme="dark"] .archive-filter-column,:root[data-theme="dark"] .advanced-tools-content,:root[data-theme="dark"] .comments,:root[data-theme="dark"] .post-footer{border-color:var(--line)}
     :root[data-theme="dark"] .search,:root[data-theme="dark"] .sort,:root[data-theme="dark"] .date-filter,:root[data-theme="dark"] .exact-phrase-toggle,:root[data-theme="dark"] .pagination-button{background:#202b3b;color:var(--ink);border-color:#465368}
     :root[data-theme="dark"] .exact-phrase-toggle{color:var(--ink)}
@@ -178,6 +178,7 @@
     </div>
   </header>
   <main>
+    <div class="archive-layout">
     <section class="archive-controls" aria-label="Filter archived posts">
       <div class="archive-controls-grid">
         <section class="archive-search-column" aria-labelledby="show-posts-heading">
@@ -234,7 +235,6 @@
         </section>
       </div>
     </section>
-    <div class="archive-layout">
       <div class="posts-column">
         <nav class="pagination pagination-top" id="pagination-top" aria-label="Post pagination above posts" hidden></nav>
         <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
