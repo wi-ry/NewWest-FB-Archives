@@ -114,6 +114,8 @@
     .sort{border:1px solid #d0d5dd;border-radius:9px;padding:10px 8px;background:#fff;color:var(--ink)}
     .export-button{border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
     .export-button:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+    .export-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .export-button-icon{width:16px;height:16px;flex:0 0 16px;display:block}
     .export-button:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
     .export-button:active{background:#dce8fa}
     .date-filter{width:100%;min-width:0;min-height:44px;border:1px solid #d0d5dd;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink)}
@@ -346,8 +348,8 @@
             <summary id="export-heading">Export</summary>
             <div class="advanced-tools-content">
               <div class="export-actions">
-                <button class="export-button" id="export-csv" type="button">Export CSV</button>
-                <button class="export-button" id="export-json" type="button">Export JSON</button>
+                <button class="export-button" id="export-csv" type="button"><svg class="export-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16M15 4v16M4 15h16"/></svg><span>Export CSV</span></button>
+                <button class="export-button" id="export-json" type="button"><svg class="export-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4c-2 0-2 2-2 4v1c0 2-1 3-2 3 1 0 2 1 2 3v1c0 2 0 4 2 4M16 4c2 0 2 2 2 4v1c0 2 1 3 2 3-1 0-2 1-2 3v1c0 2 0 4-2 4"/></svg><span>Export JSON</span></button>
               </div>
             </div>
           </details>
