@@ -21,7 +21,7 @@
   </script>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
-    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
+    *{box-sizing:border-box}html,body{width:100%;max-width:100%;overflow-x:clip}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
     /* Hide mobile scrollbars while preserving scrolling. */
     @media(max-width:720px){html,body{scrollbar-width:none;-ms-overflow-style:none}html::-webkit-scrollbar,body::-webkit-scrollbar{display:none;width:0;height:0}}
     a{color:var(--accent)}button,input,select{font:inherit}
@@ -177,11 +177,11 @@
     .comment-list{list-style:none;padding:0;margin:0;display:grid;gap:8px}
     .comment{background:#f8fafc;border-radius:8px;padding:10px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:.86rem}
     .comment-author{font-weight:700}
-    .embed-shell{width:578px;max-width:100%;border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
+    .embed-shell{display:block;width:100%;max-width:578px;min-width:0;border:1px solid var(--line);border-radius:9px;background:#fafafa;padding:12px;margin:12px 0;overflow:hidden}
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
-    .embed-frame{width:100%;max-width:100%;min-width:0;overflow:hidden}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
+    .embed-frame,.embed-frame .fb-post,.embed-frame .fb-video{display:block;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
     .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
     .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -767,7 +767,6 @@
     }
 
     const shell = makeElement("div", "embed-shell");
-    shell.style.width = "calc(" + (isReel(post.url) ? 500 : 552) + "px + 26px)";
     const placeholder = makeElement("div", "embed-placeholder");
     placeholder.append(
       makeElement("span", "embed-label", isReel(post.url) ? "Loading reel/video embed…" : "Loading Facebook post embed…")
