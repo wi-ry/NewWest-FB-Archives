@@ -424,7 +424,18 @@
 <script>
 (() => {
   "use strict";
-  window.__fbEmbedDebug = new URLSearchParams(window.location.search).get("debug") === "1";
+  const initialParams = new URLSearchParams(window.location.search);
+  window.__fbEmbedDebug = initialParams.get("debug") === "1";
+  const requestedEmbedMode = initialParams.get("embed");
+  window.__fbEmbedMode = ["current", "video220"].includes(requestedEmbedMode)
+    ? requestedEmbedMode
+    : "current";
+  // The collector currently stores this Reel under its post permalink.
+  // Keep the Reel URL as a rendering override without changing the archive record.
+  const VIDEO_URL_OVERRIDES = new Map([
+    ["https://www.facebook.com/nwprogress/posts/1476044061365846",
+      "https://www.facebook.com/reel/3240947579436732"]
+  ]);
   const themeButton = document.getElementById("theme-toggle");
   const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>';
   const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg>';
@@ -629,8 +640,15 @@
     return state.sdkPromise;
   }
 
+  function embedTargetUrl(url) {
+    return window.__fbEmbedMode === "video220"
+      ? (VIDEO_URL_OVERRIDES.get(url) || url)
+      : url;
+  }
+
   function embedWidth(url, shell) {
-    const preferredWidth = isReel(url) ? 500 : 552;
+    const targetUrl = embedTargetUrl(url);
+    const preferredWidth = isReel(targetUrl) ? 500 : 552;
     const style = window.getComputedStyle(shell);
     const horizontalInsets = [
       style.paddingLeft,
@@ -639,7 +657,10 @@
       style.borderRightWidth
     ].reduce((total, value) => total + Number.parseFloat(value || "0"), 0);
     const availableWidth = Math.floor(shell.getBoundingClientRect().width - horizontalInsets);
-    return Math.max(1, Math.min(preferredWidth, availableWidth));
+    const width = Math.max(1, Math.min(preferredWidth, availableWidth));
+    return window.__fbEmbedMode === "video220" && VIDEO_URL_OVERRIDES.has(url)
+      ? Math.max(220, width)
+      : width;
   }
 
   function syncFacebookEmbedHeight(frame) {
@@ -693,11 +714,18 @@
   }
 
   function renderFacebookEmbed(frame, shell, url, width) {
-    const plugin = makeElement("div", isReel(url) ? "fb-video" : "fb-post");
-    plugin.setAttribute("data-href", url);
-    // Facebook Embedded Posts only accepts an explicit width from 350–750px.
-    // Below that threshold, omit data-width and constrain the generated iframe to the shell.
-    if (width >= 350) plugin.setAttribute("data-width", String(width));
+    const targetUrl = embedTargetUrl(url);
+    const isVideo = isReel(targetUrl);
+    const plugin = makeElement("div", isVideo ? "fb-video" : "fb-post");
+    plugin.setAttribute("data-href", targetUrl);
+    // The video220 test mode deliberately passes a supported minimum width
+    // instead of allowing Facebook to choose its default width and squeezing
+    // the generated cross-origin iframe afterward.
+    if (window.__fbEmbedMode === "video220" && VIDEO_URL_OVERRIDES.has(url)) {
+      plugin.setAttribute("data-width", String(Math.max(220, width)));
+    } else if (width >= 350) {
+      plugin.setAttribute("data-width", String(width));
+    }
     plugin.setAttribute("data-show-text", "true");
     plugin.setAttribute("data-allowfullscreen", "true");
     frame.dataset.renderedWidth = String(width);
@@ -1039,6 +1067,7 @@
     if (state.pageSize !== 10) params.set("limit", String(state.pageSize));
     if (state.targetPostUrl) params.set("post", state.targetPostUrl);
     if (window.__fbEmbedDebug) params.set("debug", "1");
+    if (window.__fbEmbedMode !== "current") params.set("embed", window.__fbEmbedMode);
     const queryString = params.toString();
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
     window.history.replaceState(null, "", nextUrl);
@@ -1493,8 +1522,37 @@
       "FACEBOOK EMBED DEBUG (debug=1)",
       "viewport=" + innerWidth + "x" + innerHeight +
         " documentScrollWidth=" + document.documentElement.scrollWidth +
-        " bodyScrollWidth=" + document.body.scrollWidth
+        " bodyScrollWidth=" + document.body.scrollWidth,
+      "embedMode=" + (window.__fbEmbedMode || "current")
     ];
+
+    const overflowing = [...document.querySelectorAll("body *")]
+      .filter(element => element !== panel && !panel.contains(element))
+      .map(element => ({ element, rect: element.getBoundingClientRect() }))
+      .filter(({ element, rect }) => {
+        if (!rect.width || !rect.height) return false;
+        if (getComputedStyle(element).position === "fixed") return false;
+        return rect.width > innerWidth + 1 || rect.left < -1 || rect.right > innerWidth + 1;
+      })
+      .sort((a, b) =>
+        Math.max(b.rect.width - innerWidth, b.rect.right - innerWidth, -b.rect.left) -
+        Math.max(a.rect.width - innerWidth, a.rect.right - innerWidth, -a.rect.left))
+      .slice(0, 5);
+
+    const describeElement = element => {
+      const classes = [...element.classList].slice(0, 3).join(".");
+      return element.tagName.toLowerCase() +
+        (element.id ? "#" + element.id : "") +
+        (classes ? "." + classes : "");
+    };
+    lines.push(
+      "viewport overflow candidates=" + (overflowing.length
+        ? overflowing.map(({ element, rect }) =>
+            describeElement(element) + " " + round(rect.width) + "px left=" +
+            round(rect.left) + " right=" + round(rect.right))
+          .join(" | ")
+        : "none")
+    );
 
     const shells = [...document.querySelectorAll(".embed-shell")]
       .filter(shell => {
