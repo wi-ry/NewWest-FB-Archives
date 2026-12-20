@@ -252,6 +252,7 @@
     </section>
     <div class="archive-layout">
       <div class="posts-column">
+        <nav class="pagination pagination-top" id="pagination-top" aria-label="Post pagination above posts" hidden></nav>
         <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
           <div class="state">Loading the post archives…</div>
         </section>
@@ -831,14 +832,14 @@
     });
   }
 
-  function renderPagination(nav, page, pageCount, total) {
+  function renderPagination(nav, page, pageCount, total, idSuffix = "") {
     nav.replaceChildren();
     nav.hidden = false;
 
     const pageSizeLabel = makeElement("label", "page-size-control", "Posts per page");
-    pageSizeLabel.htmlFor = "page-size";
+    pageSizeLabel.htmlFor = "page-size" + idSuffix;
     const pageSizeSelect = makeElement("select", "page-size-select");
-    pageSizeSelect.id = "page-size";
+    pageSizeSelect.id = "page-size" + idSuffix;
     pageSizeSelect.setAttribute("aria-label", "Posts per page");
     PAGE_SIZE_OPTIONS.forEach(size => {
       const option = makeElement("option", "", String(size));
@@ -882,6 +883,7 @@
   function renderCombined() {
     const feed = document.getElementById("feed");
     const pagination = document.getElementById("pagination");
+    const paginationTop = document.getElementById("pagination-top");
     const selectedKeys = selectedArchiveKeys();
     const query = document.getElementById("search").value.trim().toLocaleLowerCase();
     const searchTerms = query.split(/\s+/).filter(Boolean);
@@ -951,6 +953,7 @@
     const pageCount = Math.ceil(filtered.length / state.pageSize);
     state.page = Math.min(state.page, pageCount);
     const startIndex = (state.page - 1) * state.pageSize;
+    renderPagination(paginationTop, state.page, pageCount, filtered.length, "-top");
     renderPagination(pagination, state.page, pageCount, filtered.length);
     let previousGroup = null;
     filtered.slice(startIndex, startIndex + state.pageSize).forEach(({ post, archiveKey }, index) => {
