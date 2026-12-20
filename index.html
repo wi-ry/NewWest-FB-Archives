@@ -68,6 +68,12 @@
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+    /* Keep the floating copy independent of the original filter styles below. */
+    .floating-toolbar .floating-source-filter{margin:0;flex-wrap:nowrap}
+    .floating-toolbar .floating-source-filter label{padding:0 11px;font-size:.82rem;background:transparent;border-color:#aab9d2;color:#fff}
+    .floating-toolbar .floating-source-filter label:has(input:checked){background:#d7a94b;border-color:#d7a94b;color:#172554}
+    .floating-toolbar .floating-source-filter label:has(input:focus-visible){outline:3px solid #fff;outline-offset:2px}
+    @media(max-width:720px){.floating-toolbar .floating-source-filter label{padding:0 9px;font-size:.76rem}}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;margin:12px 0 10px}.toolbar .sort{width:100%;min-width:0}
