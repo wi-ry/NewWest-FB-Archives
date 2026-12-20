@@ -540,7 +540,19 @@
         link.href = window.location.pathname + "?" + params.toString() + "#post-" + encodeURIComponent(match.post.url);
         item.append(link);
         if (match.post.description) {
-          item.append(document.createTextNode(" — " + match.post.description.slice(0, 180)));
+          item.append(document.createTextNode(" — "));
+          const description = match.post.description;
+          if (description.length <= 180) {
+            item.append(document.createTextNode(description));
+          } else {
+            let end = description.lastIndexOf(" ", 180);
+            if (end <= 0) end = description.indexOf(" ", 180);
+            if (end < 0) end = description.length;
+            item.append(document.createTextNode(description.slice(0, end).trimEnd() + "... "));
+            const readMore = makeElement("a", "", "read more");
+            readMore.href = link.href;
+            item.append(readMore);
+          }
         }
         list.append(item);
       });
