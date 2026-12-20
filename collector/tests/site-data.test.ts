@@ -14,7 +14,7 @@ test("the published NWP archive contains Facebook records", async () => {
   assert.ok(posts.size > 0, "expected the NWP seed archive to contain posts");
 
   for (const post of posts.values()) {
-    assert.match(new URL(post.url).hostname, /(^|\\.)facebook\\.com$/i);
+    assert.match(new URL(post.url).hostname, /(^|\.)facebook\.com$/i);
   }
 });
 
@@ -27,7 +27,7 @@ test("the Mayor profile archive is a separate valid JSONL archive", async () => 
   );
 
   for (const post of posts.values()) {
-    assert.match(new URL(post.url).hostname, /(^|\\.)facebook\\.com$/i);
+    assert.match(new URL(post.url).hostname, /(^|\.)facebook\.com$/i);
   }
 
   assert.equal(secondPost?.publishedDate, "2026-12-11");
