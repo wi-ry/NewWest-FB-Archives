@@ -7,6 +7,7 @@
   <meta name="description" content="An independent archive of selected public Facebook posts.">
   <link rel="icon" type="image/svg+xml" href="./assets/post-icon.svg">
   <title>New West Facebook Post Archive</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
   <script>
     (() => {
       try {
@@ -123,6 +124,31 @@
     .date-filter:hover{border-color:var(--accent)}
     .date-filter:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
     :root[data-theme="dark"] .date-filter{color-scheme:dark;accent-color:var(--accent)}
+    /* Flatpickr calendar theme follows the archive's navy, blue and gold palette. */
+    .flatpickr-calendar{max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #17203330;color:var(--ink);font-family:inherit;overflow:hidden}
+    .flatpickr-calendar.arrowTop:before,.flatpickr-calendar.arrowTop:after{border-bottom-color:#172554}
+    .flatpickr-calendar.arrowBottom:before,.flatpickr-calendar.arrowBottom:after{border-top-color:#172554}
+    .flatpickr-months,.flatpickr-months .flatpickr-month,.flatpickr-weekdays,.flatpickr-weekdaycontainer{background:#172554;color:#fff;fill:#fff}
+    .flatpickr-months{padding:4px 4px 0}
+    .flatpickr-current-month{color:#fff;font-family:inherit;font-weight:700}
+    .flatpickr-current-month .flatpickr-monthDropdown-months,.flatpickr-current-month input.cur-year{color:#fff;font-family:inherit;font-weight:700}
+    .flatpickr-current-month .flatpickr-monthDropdown-months:hover{background:#233766}
+    .flatpickr-weekday{color:#dbe5f5;font-weight:650}
+    .flatpickr-prev-month,.flatpickr-next-month{fill:#d7a94b;color:#d7a94b}
+    .flatpickr-prev-month:hover svg,.flatpickr-next-month:hover svg{fill:#fff}
+    .flatpickr-day{color:var(--ink);border-radius:7px}
+    .flatpickr-day:hover,.flatpickr-day:focus{background:var(--accent-soft);border-color:var(--accent-soft)}
+    .flatpickr-day.today{border-color:#d7a94b}
+    .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected.inRange,.flatpickr-day.startRange.inRange,.flatpickr-day.endRange.inRange{background:#2457a7;border-color:#2457a7;color:#fff}
+    .flatpickr-day.disabled,.flatpickr-day.disabled:hover{color:var(--muted);opacity:.4}
+    .flatpickr-calendar .flatpickr-time{border-top:1px solid var(--line)}
+    :root[data-theme="dark"] .flatpickr-calendar{background:var(--card);border-color:var(--line);box-shadow:0 12px 32px #0008}
+    :root[data-theme="dark"] .flatpickr-calendar.arrowTop:before,:root[data-theme="dark"] .flatpickr-calendar.arrowTop:after{border-bottom-color:#172554}
+    :root[data-theme="dark"] .flatpickr-calendar.arrowBottom:before,:root[data-theme="dark"] .flatpickr-calendar.arrowBottom:after{border-top-color:#172554}
+    :root[data-theme="dark"] .flatpickr-day{color:var(--ink)}
+    :root[data-theme="dark"] .flatpickr-day:hover,:root[data-theme="dark"] .flatpickr-day:focus{background:#263b59;border-color:#263b59}
+    :root[data-theme="dark"] .flatpickr-day.selected,:root[data-theme="dark"] .flatpickr-day.startRange,:root[data-theme="dark"] .flatpickr-day.endRange,:root[data-theme="dark"] .flatpickr-day.selected.inRange,:root[data-theme="dark"] .flatpickr-day.startRange.inRange,:root[data-theme="dark"] .flatpickr-day.endRange.inRange{background:#315b91;border-color:#4779b7;color:#fff}
+    :root[data-theme="dark"] .flatpickr-day.disabled,:root[data-theme="dark"] .flatpickr-day.disabled:hover{color:var(--muted)}
     .pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0}
     .pagination[hidden]{display:none}
     .pagination-button{border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer}
@@ -334,9 +360,9 @@
                   <option value="12">December</option>
                 </select>
                 <label class="sr-only" for="start-date">Published on or after</label>
-                <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
+                <input class="date-filter" id="start-date" type="text" inputmode="none" placeholder="Choose start date" aria-label="Published on or after" autocomplete="off">
                 <label class="sr-only" for="end-date">Published on or before</label>
-                <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+                <input class="date-filter" id="end-date" type="text" inputmode="none" placeholder="Choose end date" aria-label="Published on or before" autocomplete="off">
               </div>
               <div class="filter-section-label sort-section-label">Sort</div>
               <div class="toolbar">
@@ -376,6 +402,7 @@
     <p>Archive records are maintained independently. Post descriptions and publication dates are shown only when recorded by the archive maintainer. Facebook is a trademark of Meta Platforms, Inc.</p>
   </footer>
   <div id="fb-root"></div>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script>
 (() => {
   "use strict";
@@ -1242,6 +1269,31 @@
   document.getElementById("start-date").addEventListener("change", resetAndRender);
   document.getElementById("end-date").addEventListener("change", resetAndRender);
   restoreFiltersFromUrl();
+  if (typeof window.flatpickr === "function") {
+    [
+      ["start-date", "Published on or after"],
+      ["end-date", "Published on or before"]
+    ].forEach(([id, label]) => {
+      const input = document.getElementById(id);
+      const picker = window.flatpickr(input, {
+        altInput: true,
+        altInputClass: "date-filter",
+        altFormat: "M j, Y",
+        dateFormat: "Y-m-d",
+        disableMobile: true,
+        allowInput: true,
+        monthSelectorType: "static",
+        animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      });
+      if (picker.altInput) picker.altInput.setAttribute("aria-label", label);
+    });
+  } else {
+    document.querySelectorAll(".date-filter").forEach(input => {
+      input.type = "date";
+      input.removeAttribute("inputmode");
+      input.removeAttribute("placeholder");
+    });
+  }
   function navigateToTargetPost() {
     if (!state.targetPostUrl) return;
     const match = Object.keys(ARCHIVES).find(key =>
