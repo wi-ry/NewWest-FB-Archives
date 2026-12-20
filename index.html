@@ -1082,6 +1082,7 @@
   });
 
   const sourceSection = document.querySelector(".source-filter-section > .source-filter");
+  sourceSection.addEventListener("change", syncFloatingSources);
   function syncFloatingControls() {
     syncFloatingSources();
     floatingSearch.value = document.getElementById("search").value;
