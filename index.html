@@ -424,6 +424,7 @@
 <script>
 (() => {
   "use strict";
+  window.__fbEmbedDebug = new URLSearchParams(window.location.search).get("debug") === "1";
   const themeButton = document.getElementById("theme-toggle");
   const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>';
   const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg>';
@@ -1037,6 +1038,7 @@
     if (state.page > 1) params.set("page", String(state.page));
     if (state.pageSize !== 10) params.set("limit", String(state.pageSize));
     if (state.targetPostUrl) params.set("post", state.targetPostUrl);
+    if (window.__fbEmbedDebug) params.set("debug", "1");
     const queryString = params.toString();
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
     window.history.replaceState(null, "", nextUrl);
@@ -1465,8 +1467,7 @@
 
 <script>
 (() => {
-  const params = new URLSearchParams(window.location.search);
-  if (params.get("debug") !== "1") return;
+  if (!window.__fbEmbedDebug) return;
 
   const panel = document.createElement("pre");
   panel.id = "facebook-embed-debug";
