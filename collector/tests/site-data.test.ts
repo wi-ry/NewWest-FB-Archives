@@ -8,10 +8,10 @@ import { loadArchive } from "../src/archive.js";
 
 const archiveDirectory = fileURLToPath(new URL("../archive/", import.meta.url));
 
-test("the published post archive contains Facebook records", async () => {
-  const posts = await loadArchive(resolve(archiveDirectory, "posts.jsonl"));
+test("the published NWP archive contains Facebook records", async () => {
+  const posts = await loadArchive(resolve(archiveDirectory, "profile-nwp.jsonl"));
 
-  assert.ok(posts.size > 0, "expected the seed archive to contain posts");
+  assert.ok(posts.size > 0, "expected the NWP seed archive to contain posts");
 
   for (const post of posts.values()) {
     assert.match(new URL(post.url).hostname, /(^|\.)facebook\.com$/i);
@@ -19,7 +19,7 @@ test("the published post archive contains Facebook records", async () => {
 });
 
 test("the profile archive is a separate valid JSONL archive", async () => {
-  const filePath = resolve(archiveDirectory, "profile-61597455809774.jsonl");
+  const filePath = resolve(archiveDirectory, "profile-mayor.jsonl");
   await access(filePath);
   const posts = await loadArchive(filePath);
   const secondPost = posts.get(

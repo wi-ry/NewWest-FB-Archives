@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -72,3 +72,27 @@ test("saves and reloads archive records without duplicates", async () => {
     await rm(directory, { recursive: true, force: true });
   }
 });
+test("loads archive records without a description as null", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "nwp-collector-"));
+  const filePath = join(directory, "posts.jsonl");
+  const url = "https://www.facebook.com/nwprogress/posts/456";
+
+  try {
+    await writeFile(
+      filePath,
+      `${JSON.stringify({
+        url,
+        publishedDate: "2026-12-16",
+        addedAt: "2026-12-17T00:00:00.000Z",
+        source: "fbtool"
+      })}\n`,
+      "utf8"
+    );
+
+    const loaded = await loadArchive(filePath);
+    assert.equal(loaded.get(url)?.description, null);
+  } finally {
+    await rm(directory, { recursive: true, force: true });
+  }
+});
+
