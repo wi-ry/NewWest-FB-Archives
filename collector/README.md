@@ -61,7 +61,7 @@ The login window closes after Facebook sets the saved session cookie. Then scrap
 npm run collect
 ```
 
-This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, then exports NWP records to `archive/posts.jsonl`, Mayor of New Westminster profile records to `archive/profile-61597455809774.jsonl`, and City of New Westminster Page records to `archive/profile-newwestminster.jsonl`, and Community First records to `archive/profile-communityfirstnw.jsonl`. It fills exact `publishedAt` timestamps when available. `npm start` runs the same collection command. Facebook's undocumented GraphQL payload structure can change, so collection can fail when Facebook changes its format.
+This runs fbtool incrementally, stores its SQLite data locally in `archive/fbtool.db`, then exports the NWP, Mayor, City, and Community First records to the four published JSONL files in `archive/` (`profile-nwp.jsonl`, `profile-mayor.jsonl`, `profile-newwestminster.jsonl`, and `profile-communityfirstnw.jsonl`). It fills exact `publishedAt` timestamps when available. `npm start` runs the same collection command. Facebook's undocumented GraphQL payload structure can change, so collection can fail when Facebook changes its format.
 
 
 ## Publishing to GitHub
@@ -92,7 +92,9 @@ Each line in `archive/posts.jsonl` is one record:
 }
 ```
 
-The URL is the record's unique key. `publishedDate` is the calendar date; `publishedAt` is the exact local timestamp when fbtool provides one. The viewer shows relative time for exact timestamps less than 24 hours old. `comments` contains up to eight captured top comments and is omitted when none are available. Existing records are preserved, and fbtool fills missing descriptions, dates, and captured comments. `source` is `manual` for maintainer-entered records and `fbtool` for records discovered by the collector.
+The URL is the record's primary permalink. `publishedDate` is the calendar date; `publishedAt` is the exact local timestamp when fbtool provides one. The viewer shows relative time for exact timestamps less than 24 hours old. `comments` contains up to eight captured top comments and is omitted when none are available. Existing records are preserved, and fbtool fills missing descriptions, dates, and captured comments. `source` is `manual` for maintainer-entered records and `fbtool` for records discovered by the collector.
+
+Every export run also deduplicates records within each source archive when the publication date and complete post text match after Unicode, case, and whitespace normalization. It keeps one deterministic primary permalink, stores the other permalinks in `duplicateUrls`, and merges captured comments and available timestamps. Records from different sources are not merged. This step is idempotent and runs automatically after each scheduled or manually triggered collection workflow.
 
 ## Resolve Facebook embeds
 
