@@ -34,7 +34,7 @@
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
-    .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .archive-controls{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start;position:sticky;top:0;z-index:20;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px;box-shadow:0 5px 16px #17203312}.search-panel,.filter-panel{min-width:0}.search-panel{align-self:center}.filter-panel{border-left:1px solid var(--line);padding-left:20px}.archive-controls .filter-section-label{margin:0 0 7px}.archive-controls .source-filter{margin-bottom:12px}.archive-controls .search-options{margin:8px 0 0}.archive-controls .date-filters{margin-bottom:10px}.archive-controls .toolbar{margin:0}
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
     .advanced-tools summary::-webkit-details-marker{display:none}
@@ -111,8 +111,8 @@
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
-    @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.stats-sidebar{position:static}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
+    @media(max-width:900px){.archive-layout,.archive-controls{grid-template-columns:1fr}.stats-sidebar{position:static}.filter-panel{border-left:0;border-top:1px solid var(--line);padding:14px 0 0}}
+    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{position:static;padding:12px;gap:14px}.filter-panel{padding-top:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
 
     :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
@@ -151,54 +151,53 @@
     </div>
   </header>
   <main>
-    <section class="archive-controls" aria-label="Filter archived posts">
-      <fieldset class="source-filter">
-        <legend>Show posts from</legend>
-        <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
-        <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
-        <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
-        <label><input type="checkbox" name="source" value="community" checked> Community First</label>
-      </fieldset>
-      <div class="primary-search-row">
-        <label class="sr-only" for="search">Search posts from selected sources</label>
-        <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
-      </div>
-      <div class="search-options">
-        <label class="sr-only" for="search-in">Search fields</label>
-        <select class="sort" id="search-in" aria-label="Search fields">
-          <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
-        </select>
-        <label class="exact-phrase-toggle" for="exact-phrase"><input id="exact-phrase" type="checkbox"><span>Match exact phrase</span></label>
-      </div>
-      <details class="advanced-tools">
-        <summary>Filters and Sort</summary>
-        <div class="advanced-tools-content">
-          <div class="filter-section-label">Filters</div>
-          <div class="date-filters">
-            <label class="sr-only" for="year-filter">Filter posts by year</label>
-            <select class="date-filter" id="year-filter"><option value="">All years</option></select>
-            <label class="sr-only" for="month-filter">Filter posts by month</label>
-            <select class="date-filter" id="month-filter">
-              <option value="">All months</option><option value="01">January</option><option value="02">February</option>
-              <option value="03">March</option><option value="04">April</option><option value="05">May</option>
-              <option value="06">June</option><option value="07">July</option><option value="08">August</option>
-              <option value="09">September</option><option value="10">October</option><option value="11">November</option>
-              <option value="12">December</option>
-            </select>
-            <label class="sr-only" for="start-date">Published on or after</label>
-            <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
-            <label class="sr-only" for="end-date">Published on or before</label>
-            <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
-          </div>
-          <div class="filter-section-label sort-section-label">Sort</div>
-          <div class="toolbar">
-            <label class="sr-only" for="sort">Sort posts</label>
-            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-            <label class="sr-only" for="group-by">Group results</label>
-            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-          </div>
+    <section class="archive-controls" aria-label="Search and filter archived posts">
+      <div class="search-panel">
+        <label class="filter-section-label" for="search">Search posts</label>
+        <div class="primary-search-row">
+          <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
         </div>
-      </details>
+        <div class="search-options">
+          <label class="sr-only" for="search-in">Search fields</label>
+          <select class="sort" id="search-in" aria-label="Search fields">
+            <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
+          </select>
+          <label class="exact-phrase-toggle" for="exact-phrase"><input id="exact-phrase" type="checkbox"><span>Match exact phrase</span></label>
+        </div>
+      </div>
+      <div class="filter-panel">
+        <fieldset class="source-filter">
+          <legend>Show posts from</legend>
+          <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
+          <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
+          <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
+          <label><input type="checkbox" name="source" value="community" checked> Community First</label>
+        </fieldset>
+        <div class="filter-section-label">Date range</div>
+        <div class="date-filters">
+          <label class="sr-only" for="year-filter">Filter posts by year</label>
+          <select class="date-filter" id="year-filter"><option value="">All years</option></select>
+          <label class="sr-only" for="month-filter">Filter posts by month</label>
+          <select class="date-filter" id="month-filter">
+            <option value="">All months</option><option value="01">January</option><option value="02">February</option>
+            <option value="03">March</option><option value="04">April</option><option value="05">May</option>
+            <option value="06">June</option><option value="07">July</option><option value="08">August</option>
+            <option value="09">September</option><option value="10">October</option><option value="11">November</option>
+            <option value="12">December</option>
+          </select>
+          <label class="sr-only" for="start-date">Published on or after</label>
+          <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
+          <label class="sr-only" for="end-date">Published on or before</label>
+          <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+        </div>
+        <div class="filter-section-label sort-section-label">Sort</div>
+        <div class="toolbar">
+          <label class="sr-only" for="sort">Sort posts</label>
+          <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+          <label class="sr-only" for="group-by">Group results</label>
+          <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
+        </div>
+      </div>
     </section>
     <div class="archive-layout">
       <div class="posts-column">
