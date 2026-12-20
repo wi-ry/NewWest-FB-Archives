@@ -147,14 +147,23 @@
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
     .embed-frame{max-width:100%;overflow:hidden}.embed-frame iframe{width:100%!important;max-width:100%}
-    .post-footer{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+    .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
     .post-footer a{font-size:.84rem;font-weight:650;text-decoration:none}.post-footer a:hover{text-decoration:underline}
-    .source-note{font-size:.73rem;color:var(--muted)}
+    .post-footer-separator{color:var(--muted);font-size:.82rem}
+    .copy-link-button{display:inline-grid;place-items:center;width:24px;height:24px;padding:3px;border:0;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer}
+    .copy-link-button:hover{background:var(--accent-soft);color:var(--accent)}
+    .copy-link-button:focus-visible{outline:2px solid #8bb7ff;outline-offset:2px}
+    .copy-link-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .source-note{font-size:.73rem;color:var(--muted);white-space:nowrap}
+    :root[data-theme="dark"] .copy-link-button{color:var(--muted)}
+    :root[data-theme="dark"] .copy-link-button:hover{background:var(--accent-soft);color:var(--accent)}
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
     @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.archive-main-column,.archive-sidebar-column{grid-template-columns:minmax(0,1fr);position:static}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
+    @media(max-width:720px){.post{padding:15px 15px 10px}.post-footer{align-items:flex-start;flex-wrap:wrap}.source-note{width:100%}.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
     :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
     :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
@@ -757,6 +766,45 @@
     }
 
     const footer = makeElement("div", "post-footer");
+    const footerLinks = makeElement("div", "post-footer-links");
+    const linkGroup = (anchor, copyValue, label) => {
+      const group = makeElement("span", "post-footer-link");
+      const copy = makeElement("button", "copy-link-button");
+      copy.type = "button";
+      copy.title = "Copy " + label;
+      copy.setAttribute("aria-label", "Copy " + label);
+      copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+      copy.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(copyValue);
+          } else {
+            const field = makeElement("textarea");
+            field.value = copyValue;
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.append(field);
+            field.select();
+            const copied = document.execCommand("copy");
+            field.remove();
+            if (!copied) throw new Error("Clipboard copy was unavailable");
+          }
+          copy.title = "Copied!";
+          copy.setAttribute("aria-label", label + " copied");
+          copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+          window.setTimeout(() => {
+            copy.title = "Copy " + label;
+            copy.setAttribute("aria-label", "Copy " + label);
+            copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+          }, 1400);
+        } catch {
+          copy.title = "Unable to copy link";
+          copy.setAttribute("aria-label", "Unable to copy " + label);
+        }
+      });
+      group.append(anchor, copy);
+      return group;
+    };
     const link = makeElement("a", "", "Open original on Facebook ↗");
     link.href = post.url;
     link.target = "_blank";
@@ -769,7 +817,12 @@
     const permalinkParams = new URLSearchParams({ source: archiveKey, post: post.url });
     permalink.href = window.location.pathname + "?" + permalinkParams.toString() + "#post-" + encodeURIComponent(post.url);
     permalink.title = "Link directly to this archived post";
-    footer.append(link, permalink, makeElement("span", "source-note", addedText));
+    footerLinks.append(
+      linkGroup(link, post.url, "original Facebook link"),
+      makeElement("span", "post-footer-separator", "|"),
+      linkGroup(permalink, new URL(permalink.href, window.location.href).href, "archive permalink")
+    );
+    footer.append(footerLinks, makeElement("span", "source-note", addedText));
     article.append(footer);
     return article;
   }
