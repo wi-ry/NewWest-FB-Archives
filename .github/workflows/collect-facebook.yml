@@ -37,6 +37,11 @@ jobs:
           python --version
           python -m pip --version
 
+      - name: Test archive exporter and deduplication
+        run: |
+          python -m unittest discover -s collector/tests -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { throw "Archive exporter and deduplication tests failed with exit code $LASTEXITCODE" }
+
       - name: Install fbtool dependencies and Chromium
         working-directory: collector
         run: |
