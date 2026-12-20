@@ -216,6 +216,35 @@
       .floating-toolbar .floating-source-filter{height:38px;min-height:38px;gap:6px}
       .floating-toolbar .floating-source-filter>label{height:38px;min-height:38px;padding:0 9px;font-size:.76rem}
     }
+
+    /* Give archived comments a quiet pull-quote treatment without changing related-post cards. */
+    .comments:not(.related-posts) .comment{
+      position:relative;
+      padding:19px 30px 20px;
+      background:#f4f6fa;
+      border:1px solid #e3e8f0;
+      border-left:3px solid #9aacc8;
+      border-radius:9px;
+    }
+    .comments:not(.related-posts) .comment::before,
+    .comments:not(.related-posts) .comment::after{
+      position:absolute;
+      color:#9aacc8;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:1.65rem;
+      font-weight:700;
+      line-height:1;
+      pointer-events:none;
+    }
+    .comments:not(.related-posts) .comment::before{content:"“";top:4px;left:9px}
+    .comments:not(.related-posts) .comment::after{content:"”";right:9px;bottom:3px}
+    :root[data-theme="dark"] .comments:not(.related-posts) .comment{
+      background:#202b3b;
+      border-color:#34445b;
+      border-left-color:#7189ad;
+    }
+    :root[data-theme="dark"] .comments:not(.related-posts) .comment::before,
+    :root[data-theme="dark"] .comments:not(.related-posts) .comment::after{color:#8298b8}
   </style>
 </head>
 <body>
