@@ -181,7 +181,7 @@
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
-    .embed-frame{max-width:100%;overflow:hidden}.embed-frame iframe{width:100%!important;max-width:100%}
+    .embed-frame{width:100%;max-width:100%;min-width:0;overflow:hidden}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box}
     .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
     .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -640,7 +640,7 @@
       const frame = makeElement("div", "embed-frame");
       const plugin = makeElement("div", isReel(post.url) ? "fb-video" : "fb-post");
       const width = embedWidth(post.url, container);
-      frame.style.width = width + "px";
+      frame.style.width = "100%";
       plugin.setAttribute("data-href", post.url);
       plugin.setAttribute("data-width", String(width));
       plugin.setAttribute("data-show-text", "true");
