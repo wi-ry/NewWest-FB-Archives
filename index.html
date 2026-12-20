@@ -188,6 +188,34 @@
     :root[data-theme="dark"] .page-size-select{background:#202b3b;color:var(--ink);border-color:#465368}
     @media(max-width:720px){.theme-controls{top:18px;right:18px}.theme-toggle{width:36px;height:36px}.header-inner{padding-right:18px}.eyebrow{padding-right:145px}.pagination{gap:8px}.page-size-control{width:100%;justify-content:center;order:-1}}
 
+
+    /* Keep the floating search control and source pills on the same measured centre line.
+       These selectors intentionally outrank the generic .source-filter label rules below. */
+    .floating-toolbar .floating-toolbar-row{display:flex;align-items:center;justify-content:flex-start;gap:12px}
+    .floating-toolbar .floating-search-panel{display:flex;flex:0 0 360px;align-items:center;align-self:center;gap:6px;height:42px;min-height:42px;margin:0;padding:0}
+    .floating-toolbar .floating-search-panel>.search{display:block;flex:1 1 auto;align-self:center;width:auto;min-width:0;height:42px;min-height:42px;margin:0;padding:8px 11px;box-sizing:border-box}
+    .floating-toolbar .floating-search-button{display:grid;flex:0 0 42px;place-items:center;align-self:center;width:42px;height:42px;min-height:42px;margin:0;padding:0;box-sizing:border-box}
+    .floating-toolbar .floating-source-filter{display:flex;flex:0 0 auto;align-items:center;align-self:center;align-content:center;flex-wrap:nowrap;gap:7px;width:max-content;min-width:0;height:42px;min-height:42px;margin:0;padding:0;border:0;box-sizing:border-box;line-height:1}
+    .floating-toolbar .floating-source-filter>label{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;align-self:center;height:42px;min-height:42px;margin:0;padding:0 11px;border-width:1px;box-sizing:border-box;line-height:1;vertical-align:middle}
+    /* Collapsed cards have only the wrapper's equal top/bottom padding.
+       Expanded cards get their heading/content gap as a margin, not extra summary padding. */
+    .source-filter-section .advanced-tools>summary,
+    .archive-filter-panel .advanced-tools>summary,
+    .export-overview .advanced-tools>summary,
+    .coverage-overview .advanced-tools>summary,
+    .activity-overview .advanced-tools>summary{padding:0}
+    .source-filter-section .advanced-tools[open]>summary,
+    .archive-filter-panel .advanced-tools[open]>summary,
+    .export-overview .advanced-tools[open]>summary,
+    .coverage-overview .advanced-tools[open]>summary,
+    .activity-overview .advanced-tools[open]>summary{margin-bottom:12px}
+    @media(max-width:720px){
+      .floating-toolbar .floating-search-panel{flex-basis:clamp(170px,38vw,260px);width:clamp(170px,38vw,260px);min-width:170px;height:38px;min-height:38px}
+      .floating-toolbar .floating-search-panel>.search{height:38px;min-height:38px;padding:7px 8px}
+      .floating-toolbar .floating-search-button{flex-basis:38px;width:38px;height:38px;min-height:38px}
+      .floating-toolbar .floating-source-filter{height:38px;min-height:38px;gap:6px}
+      .floating-toolbar .floating-source-filter>label{height:38px;min-height:38px;padding:0 9px;font-size:.76rem}
+    }
   </style>
 </head>
 <body>
