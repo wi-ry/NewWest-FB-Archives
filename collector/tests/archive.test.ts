@@ -85,7 +85,7 @@ test("loads archive records without a description as null", async () => {
         publishedDate: "2026-12-16",
         addedAt: "2026-12-17T00:00:00.000Z",
         source: "fbtool"
-      })}\\n`,
+      })}\n`,
       "utf8"
     );
 
