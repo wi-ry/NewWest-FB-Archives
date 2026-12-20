@@ -71,7 +71,7 @@
     .archive-filter-panel .toolbar{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0}
     @media(max-width:820px){.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:14px}}
     @media(max-width:720px){.source-filter{gap:8px}.archive-search-panel .search-options{margin-bottom:0}.archive-filter-panel .date-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
-
+ 
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
     .advanced-tools summary::-webkit-details-marker{display:none}
@@ -93,7 +93,7 @@
     .archive-sidebar-column .coverage-overview,.archive-sidebar-column #activity-overview{margin:0}
     .archive-sidebar-column .coverage-grid{grid-template-columns:1fr}
     .archive-sidebar-column .activity-row{grid-template-columns:82px minmax(0,1fr) 34px;gap:7px}
-
+ 
     .source-filter{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 14px}
     .source-filter legend{font-weight:700;width:100%;margin:0 0 3px;padding:0}
     .source-filter label{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;padding:7px 13px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
@@ -106,7 +106,7 @@
     .archive-search-panel .exact-phrase-toggle:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle{background:var(--card);border-color:#4b5565;color:var(--ink)}
     :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
-
+ 
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
@@ -182,6 +182,11 @@
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
     .embed-frame{position:relative;display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.embed-frame,.embed-frame .fb-post,.embed-frame .fb-video{display:block;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.embed-mobile-link{display:none}
+    /* Facebook wraps the iframe in spans that carry an inline width (e.g. 552px). Cap them, and
+       paint-contain the shell so nothing inside can widen the page or start a sideways pan. */
+    .embed-shell{position:relative;contain:paint}
+    .embed-frame{contain:paint}
+    .embed-frame span,.embed-frame .fb_iframe_widget,.embed-frame .fb_iframe_widget>span{max-width:100%!important}
     .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
     .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -237,8 +242,8 @@
     .page-size-select{min-height:34px;padding:5px 8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
     :root[data-theme="dark"] .page-size-select{background:#202b3b;color:var(--ink);border-color:#465368}
     @media(max-width:720px){.theme-controls{top:18px;right:18px}.theme-toggle{width:36px;height:36px}.header-inner{padding-right:18px}.eyebrow{padding-right:145px}.pagination{gap:8px}.page-size-control{width:100%;justify-content:center;order:-1}}
-
-
+ 
+ 
     /* Keep the floating search control and source pills on the same measured centre line.
        These selectors intentionally outrank the generic .source-filter label rules below. */
     .floating-toolbar .floating-toolbar-row{display:flex;align-items:center;justify-content:flex-start;gap:12px}
@@ -266,7 +271,7 @@
       .floating-toolbar .floating-source-filter{height:38px;min-height:38px;gap:6px}
       .floating-toolbar .floating-source-filter>label{height:38px;min-height:38px;padding:0 9px;font-size:.76rem}
     }
-
+ 
     /* Mobile overrides must follow the higher-specificity toolbar alignment rules above. */
     @media(max-width:720px){
       .floating-toolbar .floating-toolbar-row{height:auto;min-height:0;flex-wrap:wrap;gap:8px;padding:8px 12px;overflow:hidden}
@@ -336,7 +341,7 @@
   <main>
     <div class="archive-layout"><div class="archive-main-column">        <section class="archive-search-panel" aria-labelledby="search-posts-heading">
           <h2 class="archive-search-panel-heading" id="search-posts-heading">Search posts</h2>
-
+ 
           <div class="primary-search-row">
             <label class="sr-only" for="search">Search archived posts</label>
             <input class="search" id="search" type="search" placeholder="Search archived posts…" autocomplete="off">
@@ -461,7 +466,7 @@
   themeButton.addEventListener("click", () => {
     applyTheme(document.documentElement.dataset.theme !== "dark", true);
   });
-
+ 
   const ARCHIVES = {
     nwp: {
       label: "NWP Page",
@@ -503,7 +508,7 @@
     sdkPromise: null,
     embedObserver: null
   };
-
+ 
   function parseJsonLines(source, label) {
     return source.split(/\r?\n/).flatMap((line, index) => {
       if (!line.trim()) return [];
@@ -518,7 +523,7 @@
       }
     });
   }
-
+ 
   function validFacebookUrl(value) {
     try {
       const url = new URL(value);
@@ -528,24 +533,24 @@
       return false;
     }
   }
-
+ 
   function isReel(url) {
     return new URL(url).pathname.startsWith("/reel/");
   }
-
+ 
   function timestamp(post) {
     const value = post.publishedAt || post.publishedDate || post.addedAt;
     const parsed = value ? Date.parse(value) : 0;
     return Number.isFinite(parsed) ? parsed : 0;
   }
-
+ 
   function publicationDateKey(post) {
     for (const value of [post.publishedDate, post.publishedAt]) {
       if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}/.test(value)) return value.slice(0, 10);
     }
     return null;
   }
-
+ 
   function publicationPeriod(post) {
     for (const value of [post.publishedDate, post.publishedAt]) {
       if (typeof value !== "string") continue;
@@ -556,7 +561,7 @@
     }
     return null;
   }
-
+ 
   function formatDate(post) {
     if (!post.publishedDate) return "Publication date not recorded";
     if (post.publishedAt) {
@@ -575,7 +580,7 @@
     if (Number.isNaN(parsed.getTime())) return "Publication date not recorded";
     return new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(parsed);
   }
-
+ 
   function validComments(value) {
     return value === undefined || (
       Array.isArray(value) &&
@@ -586,14 +591,14 @@
       )
     );
   }
-
+ 
   function makeElement(tag, className, text) {
     const element = document.createElement(tag);
     if (className) element.className = className;
     if (text !== undefined) element.textContent = text;
     return element;
   }
-
+ 
   function appendSearchHighlights(element, value, query) {
     const text = String(value ?? "");
     if (!query) {
@@ -613,7 +618,7 @@
     if (cursor < text.length) fragment.append(document.createTextNode(text.slice(cursor)));
     element.replaceChildren(fragment);
   }
-
+ 
   function loadFacebookSdk() {
     if (window.FB && window.FB.XFBML) return Promise.resolve(window.FB);
     if (state.sdkPromise) return state.sdkPromise;
@@ -640,13 +645,13 @@
     });
     return state.sdkPromise;
   }
-
+ 
   function embedTargetUrl(url) {
     return window.__fbEmbedMode === "video220"
       ? (VIDEO_URL_OVERRIDES.get(url) || url)
       : url;
   }
-
+ 
   function embedWidth(url, shell) {
     const targetUrl = embedTargetUrl(url);
     const preferredWidth = isReel(targetUrl) ? 500 : 552;
@@ -663,7 +668,7 @@
       ? Math.max(220, width)
       : width;
   }
-
+ 
   function syncFacebookEmbedHeight(frame) {
     const iframes = [...frame.querySelectorAll("iframe")];
     let frameHeight = 0;
@@ -671,7 +676,7 @@
       const height = Math.ceil(iframe.getBoundingClientRect().height);
       if (!height) return;
       frameHeight = Math.max(frameHeight, height);
-
+ 
       // The SDK nests its iframe in inline span wrappers. Keep those wrappers
       // at the iframe's actual rendered height so their line box cannot add
       // leftover space below the embed.
@@ -681,6 +686,8 @@
           wrapper.style.setProperty("display", "block", "important");
           wrapper.style.setProperty("vertical-align", "top", "important");
           wrapper.style.setProperty("height", height + "px", "important");
+          wrapper.style.setProperty("max-width", "100%", "important");
+          wrapper.style.setProperty("width", "100%", "important");
           wrapper.style.setProperty("line-height", "0", "important");
         }
         wrapper = wrapper.parentElement;
@@ -688,7 +695,7 @@
     });
     if (frameHeight) frame.style.height = frameHeight + "px";
   }
-
+ 
   function resizeFacebookEmbed(frame, shell, url) {
     const width = embedWidth(url, shell);
     const plugin = frame.querySelector(".fb-post,.fb-video");
@@ -713,7 +720,7 @@
     });
     syncFacebookEmbedHeight(frame);
   }
-
+ 
   function renderFacebookEmbed(frame, shell, url, width) {
     const targetUrl = embedTargetUrl(url);
     const isVideo = isReel(targetUrl);
@@ -731,14 +738,14 @@
     plugin.setAttribute("data-allowfullscreen", "true");
     frame.dataset.renderedWidth = String(width);
     frame.replaceChildren(plugin);
-
+ 
     // Facebook owns the cross-origin iframe's document and content height.
     // Re-parsing at the new supported width makes the SDK recalculate that height;
     // the callback reapplies our measured width to the iframe it generated.
     window.FB.XFBML.parse(frame, () => resizeFacebookEmbed(frame, shell, url));
     resizeFacebookEmbed(frame, shell, url);
   }
-
+ 
   async function activateEmbed(container, post) {
     if (container.dataset.loaded === "true") return;
     container.dataset.loaded = "true";
@@ -747,7 +754,7 @@
       const frame = makeElement("div", "embed-frame");
       frame.style.width = "100%";
       container.replaceChildren(frame);
-
+ 
       let resizeTimeout = null;
       const resize = () => {
         if (resizeTimeout !== null) window.clearTimeout(resizeTimeout);
@@ -766,7 +773,7 @@
           renderFacebookEmbed(frame, container, post.url, width);
         }, 300);
       };
-
+ 
       const resizeObserver = new ResizeObserver(resize);
       resizeObserver.observe(container);
       const observedIframes = new WeakSet();
@@ -788,14 +795,14 @@
         if (resizeTimeout !== null) window.clearTimeout(resizeTimeout);
         resizeTimeout = null;
       };
-
+ 
       renderFacebookEmbed(frame, container, post.url, embedWidth(post.url, container));
     } catch (error) {
       container.dataset.loaded = "false";
       container.replaceChildren(makeElement("p", "source-note", error.message));
     }
   }
-
+ 
   function observeEmbed(shell, post, archiveKey) {
     if (!state.embedObserver) {
       state.embedObserver = new IntersectionObserver((entries) => {
@@ -814,18 +821,18 @@
     shell.dataset.archive = archiveKey;
     state.embedObserver.observe(shell);
   }
-
+ 
   const RELATED_STOP_WORDS = new Set(["about","after","again","also","been","being","between","could","from","have","here","into","just","more","most","other","over","same","some","such","than","that","their","there","these","they","this","those","through","under","very","were","what","when","where","which","while","will","with","would","your","and","are","but","for","not","the","you"]);
-
+ 
   function relatedTerms(post) {
     return new Set((post.description || "").toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu)?.filter(term => !RELATED_STOP_WORDS.has(term)) || []);
   }
-
+ 
   function relatedPostKey(post) {
     const description = (post.description || "").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
     return publicationDateKey(post) + "\u0000" + description;
   }
-
+ 
   function findRelatedPosts(post, archiveKey) {
     const terms = relatedTerms(post);
     if (terms.size < 2) return [];
@@ -848,7 +855,7 @@
         matches.push({ post: candidate, archiveKey: candidateKey, overlap, score, deltaDays });
       });
     });
-
+ 
     const seen = new Set();
     return matches
       .sort((a, b) => b.score - a.score || a.deltaDays - b.deltaDays)
@@ -860,7 +867,7 @@
       })
       .slice(0, 3);
   }
-
+ 
   function createPostCard(post, index, archiveKey) {
     const archive = ARCHIVES[archiveKey];
     const article = makeElement("article", "post");
@@ -882,7 +889,7 @@
     authorBlock.append(authorName, publishedDate);
     head.append(authorBlock);
     article.append(head);
-
+ 
     if (post.description) {
       const description = makeElement("p", "description");
       appendSearchHighlights(description, post.description, document.getElementById("search").value.trim());
@@ -907,7 +914,7 @@
       section.append(list);
       article.append(section);
     }
-
+ 
     const shell = makeElement("div", "embed-shell");
     const placeholder = makeElement("div", "embed-placeholder");
     placeholder.append(
@@ -916,7 +923,7 @@
     shell.append(placeholder);
     article.append(shell);
     observeEmbed(shell, post, archiveKey);
-
+ 
     const related = findRelatedPosts(post, archiveKey);
     if (related.length) {
       const section = makeElement("section", "comments related-posts");
@@ -948,7 +955,7 @@
       section.append(list);
       article.append(section);
     }
-
+ 
     const footer = makeElement("div", "post-footer");
     const footerLinks = makeElement("div", "post-footer-links");
     const linkGroup = (anchor, copyValue, label) => {
@@ -1010,7 +1017,7 @@
     article.append(footer);
     return article;
   }
-
+ 
   function restoreFiltersFromUrl() {
     const params = new URLSearchParams(window.location.search);
     const validKeys = new Set(Object.keys(ARCHIVES));
@@ -1042,7 +1049,7 @@
     const page = Number(params.get("page"));
     if (Number.isSafeInteger(page) && page > 0) state.page = page;
   }
-
+ 
   function syncFiltersToUrl() {
     const params = new URLSearchParams();
     selectedArchiveKeys().forEach(key => params.append("source", key));
@@ -1073,11 +1080,11 @@
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
     window.history.replaceState(null, "", nextUrl);
   }
-
+ 
   function selectedArchiveKeys() {
     return [...document.querySelectorAll('input[name="source"]:checked')].map(input => input.value);
   }
-
+ 
   function updateYearOptions() {
     const yearFilter = document.getElementById("year-filter");
     const selectedYear = yearFilter.value;
@@ -1094,7 +1101,7 @@
     });
     yearFilter.value = years.includes(selectedYear) ? selectedYear : "";
   }
-
+ 
   function renderArchiveCoverage() {
     const grid = document.getElementById("coverage-grid");
     grid.replaceChildren();
@@ -1120,7 +1127,7 @@
       grid.append(card);
     });
   }
-
+ 
   function renderActivityOverview(items) {
     const panel = document.getElementById("activity-overview");
     const list = document.getElementById("activity-list");
@@ -1149,11 +1156,11 @@
       list.append(row);
     });
   }
-
+ 
   function renderPagination(nav, page, pageCount, total, idSuffix = "") {
     nav.replaceChildren();
     nav.hidden = false;
-
+ 
     const pageSizeLabel = makeElement("label", "page-size-control", "Posts per page");
     pageSizeLabel.htmlFor = "page-size" + idSuffix;
     const pageSizeSelect = makeElement("select", "page-size-select");
@@ -1173,7 +1180,7 @@
     });
     pageSizeLabel.append(pageSizeSelect);
     nav.append(pageSizeLabel);
-
+ 
     if (pageCount <= 1) return;
     const firstPost = (page - 1) * state.pageSize + 1;
     const lastPost = Math.min(page * state.pageSize, total);
@@ -1197,7 +1204,7 @@
     });
     nav.append(previous, label, next);
   }
-
+ 
   function renderCombined() {
     const feed = document.getElementById("feed");
     const pagination = document.getElementById("pagination");
@@ -1240,10 +1247,10 @@
       .sort((left, right) => groupBySource
         ? ARCHIVES[left.archiveKey].pageName.localeCompare(ARCHIVES[right.archiveKey].pageName) || direction * (timestamp(left.post) - timestamp(right.post))
         : direction * (timestamp(left.post) - timestamp(right.post)));
-
+ 
     state.filteredItems = filtered;
     renderActivityOverview(filtered);
-
+ 
     feed.querySelectorAll(".embed-shell").forEach(shell => {
       state.embedObserver?.unobserve(shell);
       shell._embedResizeObserver?.disconnect();
@@ -1288,7 +1295,7 @@
       feed.append(createPostCard(post, startIndex + index, archiveKey));
     });
   }
-
+ 
   async function loadArchive(archiveKey) {
     const archive = state.archives[archiveKey];
     try {
@@ -1313,7 +1320,7 @@
     renderArchiveCoverage();
     renderCombined();
   }
-
+ 
   function downloadExport(filename, content, mimeType) {
     const blob = new Blob([content], { type: mimeType + ";charset=utf-8" });
     const url = URL.createObjectURL(blob);
@@ -1325,7 +1332,7 @@
     anchor.remove();
     URL.revokeObjectURL(url);
   }
-
+ 
   function exportRecords(format) {
     const records = state.filteredItems.map(({ post, archiveKey }) => ({
       source: ARCHIVES[archiveKey].pageName,
@@ -1348,10 +1355,10 @@
     }).join(","))].join("\r\n");
     downloadExport("new-westminster-facebook-archive-" + date + ".csv", "\uFEFF" + csv, "text/csv");
   }
-
+ 
   document.getElementById("export-csv").addEventListener("click", () => exportRecords("csv"));
   document.getElementById("export-json").addEventListener("click", () => exportRecords("json"));
-
+ 
   const resetAndRender = () => {
     state.page = 1;
     syncFiltersToUrl();
@@ -1375,7 +1382,7 @@
       try { localStorage.setItem(key, details.open ? "open" : "closed"); } catch { /* Storage may be unavailable. */ }
     });
   });
-
+ 
   const backToTop = document.getElementById("back-to-top");
   function updateBackToTop() {
     const shouldShow = window.scrollY > 500;
@@ -1387,18 +1394,18 @@
   });
   window.addEventListener("scroll", updateBackToTop, { passive: true });
   updateBackToTop();
-
+ 
   const floatingToolbar = document.getElementById("floating-toolbar");
   const floatingSearch = document.getElementById("floating-search");
   document.getElementById("focus-floating-search").addEventListener("click", () => floatingSearch.focus());
-
+ 
   function syncFloatingSources() {
     document.querySelectorAll("[data-floating-source]").forEach(input => {
       const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
       if (source) input.checked = source.checked;
     });
   }
-
+ 
   document.querySelectorAll("[data-floating-source]").forEach(input =>
     input.addEventListener("change", () => {
       const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
@@ -1408,7 +1415,7 @@
       }
     })
   );
-
+ 
   floatingSearch.addEventListener("input", () => {
     document.getElementById("search").value = floatingSearch.value;
     document.getElementById("search").dispatchEvent(new Event("input", { bubbles: true }));
@@ -1429,7 +1436,7 @@
   window.addEventListener("resize", updateFloatingToolbar);
   syncFloatingControls();
   updateFloatingToolbar();
-
+ 
   document.getElementById("search").addEventListener("input", () => { floatingSearch.value = document.getElementById("search").value; resetAndRender(); });
   document.getElementById("search-in").addEventListener("change", resetAndRender);
   document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
@@ -1487,18 +1494,18 @@
       document.getElementById("post-" + encodeURIComponent(state.targetPostUrl))?.scrollIntoView({ block: "start" });
     }, 0);
   }
-
+ 
   updateYearOptions();
   syncFiltersToUrl();
   renderCombined();
   Promise.all(Object.keys(ARCHIVES).map(loadArchive)).then(navigateToTargetPost);
 })();
 </script>
-
+ 
 <script>
 (() => {
   if (!window.__fbEmbedDebug) return;
-
+ 
   const panel = document.createElement("pre");
   panel.id = "facebook-embed-debug";
   panel.setAttribute("aria-label", "Facebook embed layout diagnostics");
@@ -1510,14 +1517,14 @@
     "white-space:pre-wrap", "overflow-wrap:anywhere", "pointer-events:none"
   ].join(";");
   document.body.append(panel);
-
+ 
   const dimensions = element => {
     if (!element) return "-";
     const rect = element.getBoundingClientRect();
     return Math.round(rect.width) + "x" + Math.round(rect.height);
   };
   const round = value => Math.round(value * 10) / 10;
-
+ 
   function update() {
     const lines = [
       "FACEBOOK EMBED DEBUG (debug=1)",
@@ -1526,7 +1533,7 @@
         " bodyScrollWidth=" + document.body.scrollWidth,
       "embedMode=" + (window.__fbEmbedMode || "current")
     ];
-
+ 
     const overflowing = [...document.querySelectorAll("body *")]
       .filter(element => element !== panel && !panel.contains(element))
       .map(element => ({ element, rect: element.getBoundingClientRect() }))
@@ -1539,7 +1546,7 @@
         Math.max(b.rect.width - innerWidth, b.rect.right - innerWidth, -b.rect.left) -
         Math.max(a.rect.width - innerWidth, a.rect.right - innerWidth, -a.rect.left))
       .slice(0, 5);
-
+ 
     const describeElement = element => {
       const classes = [...element.classList].slice(0, 3).join(".");
       return element.tagName.toLowerCase() +
@@ -1554,16 +1561,16 @@
           .join(" | ")
         : "none")
     );
-
+ 
     const shells = [...document.querySelectorAll(".embed-shell")]
       .filter(shell => {
         const rect = shell.getBoundingClientRect();
         return rect.bottom > 0 && rect.top < innerHeight;
       })
       .slice(0, 3);
-
+ 
     if (!shells.length) lines.push("No visible .embed-shell elements");
-
+ 
     shells.forEach((shell, index) => {
       const frame = shell.querySelector(".embed-frame");
       const plugin = frame?.querySelector(".fb-post,.fb-video,.fb_iframe_widget");
@@ -1577,7 +1584,7 @@
         parseFloat(shellStyle.paddingRight || 0) -
         parseFloat(shellStyle.borderLeftWidth || 0) -
         parseFloat(shellStyle.borderRightWidth || 0);
-
+ 
       lines.push(
         "",
         "#" + (index + 1) + " shell=" + dimensions(shell) +
@@ -1597,11 +1604,11 @@
           " iframe display=" + (iframeStyle?.display || "-")
       );
     });
-
+ 
     const nextText = lines.join("\n");
     if (panel.textContent !== nextText) panel.textContent = nextText;
   }
-
+ 
   update();
   window.setInterval(update, 500);
   window.addEventListener("resize", update, { passive: true });
