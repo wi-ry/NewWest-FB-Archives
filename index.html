@@ -7,6 +7,20 @@
   <meta name="description" content="An independent archive of selected public Facebook posts.">
   <link rel="icon" type="image/svg+xml" href="./assets/post-icon.svg">
   <title>New West Facebook Post Archive</title>
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("nwfba-theme");
+        const theme = ["light", "dark", "system"].includes(saved) ? saved : "system";
+        const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+        document.documentElement.dataset.themePreference = theme;
+      } catch {
+        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        document.documentElement.dataset.themePreference = "system";
+      }
+    })();
+  </script>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
@@ -130,6 +144,40 @@
     @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.stats-sidebar{position:static}}
     @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+    :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
+    :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+    :root[data-theme="dark"] .archive-controls,:root[data-theme="dark"] .advanced-tools,:root[data-theme="dark"] .advanced-tools summary,:root[data-theme="dark"] .coverage-overview,:root[data-theme="dark"] .export-overview,:root[data-theme="dark"] .activity-overview,:root[data-theme="dark"] .state{background:var(--card);color:var(--ink);border-color:var(--line)}
+    :root[data-theme="dark"] .advanced-tools-content,:root[data-theme="dark"] .comments,:root[data-theme="dark"] .post-footer{border-color:var(--line)}
+    :root[data-theme="dark"] .search,:root[data-theme="dark"] .sort,:root[data-theme="dark"] .date-filter,:root[data-theme="dark"] .exact-phrase-toggle,:root[data-theme="dark"] .pagination-button{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .exact-phrase-toggle{color:var(--ink)}
+    :root[data-theme="dark"] .exact-phrase-toggle:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+    :root[data-theme="dark"] .source-filter label{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .source-filter label:has(input:checked){background:#315b91;border-color:#4779b7;color:#fff}
+    :root[data-theme="dark"] .filter-section-label,:root[data-theme="dark"] .embed-label{color:var(--muted)}
+    :root[data-theme="dark"] .comment{background:#202b3b;color:var(--ink)}
+    :root[data-theme="dark"] .embed-shell{background:#172131;border-color:var(--line)}
+    :root[data-theme="dark"] .notice{background:#3a2c19;border-color:#70532b;color:#f2c078}
+    :root[data-theme="dark"] .activity-track{background:#303b4c}
+    :root[data-theme="dark"] .activity-bar{background:#78aaf0}
+    :root[data-theme="dark"] .avatar{background:#263b59}
+    :root[data-theme="dark"] .search-highlight{background:#705b20;color:#fff2c2}
+    :root[data-theme="dark"] .export-button{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .export-button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+    .header-inner{position:relative}
+.header-inner{padding-right:18px}.eyebrow{padding-right:125px}}    .header-inner{position:relative}
+    .theme-controls{position:absolute;right:24px;top:24px;display:flex;align-items:center;gap:10px}
+    .system-theme{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
+    .system-theme input{width:16px;height:16px;accent-color:#8db8ff}
+    .theme-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #8fa5c7;border-radius:50%;background:#233766;color:#fff;cursor:pointer}
+    .theme-toggle:hover{background:#304b82}
+    .theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .theme-toggle:focus-visible,.system-theme input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    .pagination{flex-wrap:wrap}
+    .page-size-control{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;color:var(--muted);white-space:nowrap}
+    .page-size-select{min-height:34px;padding:5px 8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+    :root[data-theme="dark"] .page-size-select{background:#202b3b;color:var(--ink);border-color:#465368}
+    @media(max-width:720px){.theme-controls{top:18px;right:18px;gap:7px}.system-theme{font-size:.76rem}.theme-toggle{width:36px;height:36px}.header-inner{padding-right:18px}.eyebrow{padding-right:145px}.pagination{gap:8px}.page-size-control{width:100%;justify-content:center;order:-1}}
+
   </style>
 </head>
 <body>
@@ -138,6 +186,10 @@
       <div class="eyebrow">Independent public-post index</div>
       <h1><a href="./" aria-label="New West Facebook Post Archive home">New West Facebook Post Archive</a></h1>
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
+      <div class="theme-controls">
+        <label class="system-theme" for="system-theme"><input id="system-theme" type="checkbox"> System</label>
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+      </div>
     </div>
   </header>
   <div class="floating-toolbar" id="floating-toolbar" aria-label="Quick archive filters" aria-hidden="true">
@@ -238,6 +290,42 @@
 <script>
 (() => {
   "use strict";
+  const themeButton = document.getElementById("theme-toggle");
+  const systemTheme = document.getElementById("system-theme");
+  const themePreference = () => systemTheme.checked ? "system" : "manual";
+  const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>';
+  const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg>';
+  function applyTheme(isDark, persist = false) {
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeButton.innerHTML = isDark ? sunIcon : moonIcon;
+    const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+    themeButton.setAttribute("aria-label", label);
+    themeButton.title = label;
+    if (persist) {
+      try { localStorage.setItem("nwfba-theme", systemTheme.checked ? "system" : (isDark ? "dark" : "light")); } catch { /* Storage may be unavailable. */ }
+    }
+  }
+  function applySavedTheme() {
+    let saved = "system";
+    try { saved = localStorage.getItem("nwfba-theme") || "system"; } catch { /* Storage may be unavailable. */ }
+    systemTheme.checked = saved === "system";
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(saved === "dark" || (saved === "system" && prefersDark));
+  }
+  applySavedTheme();
+  systemTheme.addEventListener("change", () => {
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    applyTheme(systemTheme.checked ? prefersDark : document.documentElement.dataset.theme === "dark", true);
+  });
+  themeButton.addEventListener("click", () => {
+    const nextIsDark = document.documentElement.dataset.theme !== "dark";
+    systemTheme.checked = false;
+    applyTheme(nextIsDark, true);
+  });
+  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
+    if (systemTheme.checked) applyTheme(event.matches);
+  });
+
   const ARCHIVES = {
     nwp: {
       label: "NWP Page",
@@ -264,7 +352,7 @@
       avatar: "https://scontent.fyvr3-1.fna.fbcdn.net/v/t39.30808-6/905451736_1194404909917398_696517467410803657_n.avif?stp=dst-jpg_tt6&cstp=mx1081x1081&ctp=s1081x1081&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=BlEJ7ZQgrVoQ7kNvwE0h_MB&_nc_oc=AdpNAPf3t_SzpDNjKN-hFj1Luc3B6qsiHy5dyjkSuAT1mwwJ_YU8KUE_K1wIAYlp2_k&_nc_zt=23&_nc_ht=scontent.fyvr3-1.fna&_nc_gid=IeaxlgRdgvi3bTkClTL5Qg&_nc_ss=7b3a8&oh=00_AQV-BpIqr9g1c76RucQbh3c9XBcrxE50AWUSKmh_35KXwg&oe=6B27E534"
     }
   };
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 25, 50, 75, 100];
   const state = {
     archives: {
       nwp: { posts: [], error: null, loading: true },
@@ -273,6 +361,7 @@
       community: { posts: [], error: null, loading: true }
     },
     page: 1,
+    pageSize: 10,
     targetPostUrl: null,
     filteredItems: [],
     sdkPromise: null,
@@ -649,6 +738,8 @@
     if (/^(0[1-9]|1[0-2])$/.test(params.get("month") || "")) {
       document.getElementById("month-filter").value = params.get("month");
     }
+    const pageSize = Number(params.get("limit"));
+    if (PAGE_SIZE_OPTIONS.includes(pageSize)) state.pageSize = pageSize;
     const page = Number(params.get("page"));
     if (Number.isSafeInteger(page) && page > 0) state.page = page;
   }
@@ -675,6 +766,7 @@
     if (startDate) params.set("from", startDate);
     if (endDate) params.set("to", endDate);
     if (state.page > 1) params.set("page", String(state.page));
+    if (state.pageSize !== 10) params.set("limit", String(state.pageSize));
     if (state.targetPostUrl) params.set("post", state.targetPostUrl);
     const queryString = params.toString();
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
@@ -759,10 +851,31 @@
 
   function renderPagination(nav, page, pageCount, total) {
     nav.replaceChildren();
-    nav.hidden = pageCount <= 1;
-    if (nav.hidden) return;
-    const firstPost = (page - 1) * PAGE_SIZE + 1;
-    const lastPost = Math.min(page * PAGE_SIZE, total);
+    nav.hidden = false;
+
+    const pageSizeLabel = makeElement("label", "page-size-control", "Posts per page");
+    pageSizeLabel.htmlFor = "page-size";
+    const pageSizeSelect = makeElement("select", "page-size-select");
+    pageSizeSelect.id = "page-size";
+    pageSizeSelect.setAttribute("aria-label", "Posts per page");
+    PAGE_SIZE_OPTIONS.forEach(size => {
+      const option = makeElement("option", "", String(size));
+      option.value = String(size);
+      option.selected = size === state.pageSize;
+      pageSizeSelect.append(option);
+    });
+    pageSizeSelect.addEventListener("change", () => {
+      state.pageSize = Number(pageSizeSelect.value);
+      state.page = 1;
+      syncFiltersToUrl();
+      renderCombined();
+    });
+    pageSizeLabel.append(pageSizeSelect);
+    nav.append(pageSizeLabel);
+
+    if (pageCount <= 1) return;
+    const firstPost = (page - 1) * state.pageSize + 1;
+    const lastPost = Math.min(page * state.pageSize, total);
     const previous = makeElement("button", "pagination-button", "Previous");
     previous.type = "button";
     previous.disabled = page === 1;
@@ -853,12 +966,12 @@
       }
       return;
     }
-    const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
+    const pageCount = Math.ceil(filtered.length / state.pageSize);
     state.page = Math.min(state.page, pageCount);
-    const startIndex = (state.page - 1) * PAGE_SIZE;
+    const startIndex = (state.page - 1) * state.pageSize;
     renderPagination(pagination, state.page, pageCount, filtered.length);
     let previousGroup = null;
-    filtered.slice(startIndex, startIndex + PAGE_SIZE).forEach(({ post, archiveKey }, index) => {
+    filtered.slice(startIndex, startIndex + state.pageSize).forEach(({ post, archiveKey }, index) => {
       if (groupBySource && archiveKey !== previousGroup) {
         feed.append(makeElement("h3", "source-group-heading", ARCHIVES[archiveKey].pageName));
         previousGroup = archiveKey;
@@ -1019,7 +1132,7 @@
     const ordered = state.archives[match].posts.slice().sort((a, b) => timestamp(b) - timestamp(a));
     const index = ordered.findIndex(post => post.url === state.targetPostUrl);
     if (index < 0) return;
-    state.page = Math.floor(index / PAGE_SIZE) + 1;
+    state.page = Math.floor(index / state.pageSize) + 1;
     updateYearOptions();
     syncFiltersToUrl();
     renderCombined();
