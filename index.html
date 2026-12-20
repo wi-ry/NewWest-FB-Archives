@@ -29,9 +29,8 @@
     .floating-source-filter label:has(input:checked){background:#d7a94b;border-color:#d7a94b;color:#172554}
     .floating-source-filter label:has(input:focus-visible){outline-color:#fff}
     .floating-source-filter legend{display:none}
-    .floating-search-button{flex:none;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;padding:9px 15px;font-weight:750;cursor:pointer}
-    .floating-search-button:hover{background:#e5bd69}
-    .floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    .floating-search-button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;cursor:pointer}.floating-search-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .floating-search-button:hover{background:#e5bd69}.floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     .floating-search-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;max-width:1040px;margin:10px auto 0;padding-top:10px;border-top:1px solid #ffffff45}
     .floating-search-panel .search{width:100%}
     .floating-search-panel .sort,.floating-search-panel .exact-phrase-toggle{background:#fff;color:var(--ink)}
@@ -136,7 +135,7 @@
         <label><input type="checkbox" data-floating-source="city" checked> City</label>
         <label><input type="checkbox" data-floating-source="community" checked> Community First</label>
       </fieldset>
-      <button class="floating-search-button" id="toggle-floating-search" type="button" aria-expanded="false" aria-controls="floating-search-panel">Search</button>
+      <button class="floating-search-button" id="toggle-floating-search" type="button" aria-label="Open search" title="Search" aria-expanded="false" aria-controls="floating-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
     </div>
     <div class="floating-search-panel" id="floating-search-panel" hidden>
       <label class="sr-only" for="floating-search">Search posts from selected sources</label>
@@ -983,7 +982,7 @@
     const opening = floatingSearchPanel.hidden;
     floatingSearchPanel.hidden = !opening;
     floatingSearchButton.setAttribute("aria-expanded", String(opening));
-    floatingSearchButton.textContent = opening ? "Close search" : "Search";
+    floatingSearchButton.setAttribute("aria-label", opening ? "Close search" : "Open search");
     if (opening) floatingSearch.focus();
   });
 
