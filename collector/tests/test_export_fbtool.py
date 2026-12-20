@@ -13,6 +13,100 @@ SPEC.loader.exec_module(export_fbtool)
 
 
 class ExportFbtoolTests(unittest.TestCase):
+    def test_exporter_targets_all_four_published_archive_files(self):
+        expected = {
+            "nwprogress": "profile-nwp.jsonl",
+            "61597455809774": "profile-mayor.jsonl",
+            "newwestminster": "profile-newwestminster.jsonl",
+            "CommunityFirstNW": "profile-communityfirstnw.jsonl",
+        }
+        self.assertEqual(
+            {slug: config["path"].name for slug, config in export_fbtool.ARCHIVES.items()},
+            expected,
+        )
+
+    def test_deduplicates_same_day_identical_posts_and_preserves_metadata(self):
+        records = {
+            "https://www.facebook.com/nwprogress/posts/first": {
+                "url": "https://www.facebook.com/nwprogress/posts/first",
+                "description": "A property tax update\n\nMore details.",
+                "publishedDate": "2026-12-04",
+                "publishedAt": "2026-12-04T07:20:43",
+                "addedAt": "2026-12-11T21:06:09Z",
+                "comments": [{"author": "A", "text": "First comment"}],
+            },
+            "https://www.facebook.com/nwprogress/posts/second": {
+                "url": "https://www.facebook.com/nwprogress/posts/second",
+                "description": "  A PROPERTY TAX UPDATE More details.  ",
+                "publishedDate": "2026-12-04",
+                "publishedAt": "2026-12-04T07:20:40",
+                "addedAt": "2026-12-16T01:52:06Z",
+                "comments": [{"author": "B", "text": "Second comment"}],
+            },
+            "https://www.facebook.com/nwprogress/posts/other-day": {
+                "url": "https://www.facebook.com/nwprogress/posts/other-day",
+                "description": "A property tax update More details.",
+                "publishedDate": "2026-12-05",
+            },
+            "https://www.facebook.com/nwprogress/posts/other-text": {
+                "url": "https://www.facebook.com/nwprogress/posts/other-text",
+                "description": "A different update.",
+                "publishedDate": "2026-12-04",
+            },
+            "https://www.facebook.com/nwprogress/posts/no-date": {
+                "url": "https://www.facebook.com/nwprogress/posts/no-date",
+                "description": "A property tax update More details.",
+            },
+        }
+
+        deduplicated, merged_count = export_fbtool.deduplicate_records(records)
+
+        self.assertEqual(merged_count, 1)
+        self.assertEqual(len(deduplicated), 4)
+        canonical_url = "https://www.facebook.com/nwprogress/posts/first"
+        merged = deduplicated[canonical_url]
+        self.assertEqual(
+            merged["duplicateUrls"],
+            ["https://www.facebook.com/nwprogress/posts/second"],
+        )
+        self.assertEqual(
+            merged["publishedAt"],
+            "2026-12-04T07:20:40",
+        )
+        self.assertEqual(
+            [comment["author"] for comment in merged["comments"]],
+            ["A", "B"],
+        )
+
+        rerun, rerun_merged_count = export_fbtool.deduplicate_records(deduplicated)
+        self.assertEqual(rerun_merged_count, 0)
+        self.assertEqual(rerun, deduplicated)
+
+    def test_deduplicates_only_within_each_source_archive(self):
+        same_post = {
+            "url": "https://www.facebook.com/newwestminster/posts/city-copy",
+            "description": "Identical public notice",
+            "publishedDate": "2026-12-04",
+        }
+        city_records, city_count = export_fbtool.deduplicate_records({
+            same_post["url"]: same_post,
+            "https://www.facebook.com/newwestminster/posts/city-copy-2": {
+                **same_post,
+                "url": "https://www.facebook.com/newwestminster/posts/city-copy-2",
+            },
+        })
+        nwp_records, nwp_count = export_fbtool.deduplicate_records({
+            "https://www.facebook.com/nwprogress/posts/nwp-copy": {
+                **same_post,
+                "url": "https://www.facebook.com/nwprogress/posts/nwp-copy",
+            },
+        })
+
+        self.assertEqual(city_count, 1)
+        self.assertEqual(len(city_records), 1)
+        self.assertEqual(nwp_count, 0)
+        self.assertEqual(len(nwp_records), 1)
+
     def test_exports_each_page_to_its_own_archive(self):
         with tempfile.TemporaryDirectory() as temporary_directory:
             directory = Path(temporary_directory)
