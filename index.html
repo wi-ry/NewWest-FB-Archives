@@ -234,8 +234,14 @@
           <div class="state">Loading the post archives…</div>
         </section>
         <nav class="pagination" id="pagination" aria-label="Post pagination" hidden></nav>
-      </div></div><aside class="archive-sidebar-column" aria-label="Archive filters and information">        <section class="archive-filter-panel" aria-labelledby="filters-sort-heading">
-          <details class="advanced-tools" open>
+      </div></div><aside class="archive-sidebar-column" aria-label="Archive filters and information"><section class="source-filter-section" aria-label="Choose archive sources"><details class="advanced-tools source-accordion" data-persisted-accordion="sources" open><summary id="show-posts-heading">Show posts from</summary><div class="advanced-tools-content">          <fieldset class="source-filter">
+            <legend class="sr-only">Choose post sources</legend>
+            <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
+            <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
+            <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
+            <label><input type="checkbox" name="source" value="community" checked> Community First</label>
+          </fieldset></div></details></section>        <section class="archive-filter-panel" aria-labelledby="filters-sort-heading">
+          <details class="advanced-tools" data-persisted-accordion="filters" open>
             <summary id="filters-sort-heading">Filters and Sort</summary>
             <div class="advanced-tools-content">
               <div class="filter-section-label">Filters</div>
@@ -264,13 +270,7 @@
               </div>
             </div>
           </details>
-        </section><section class="source-filter-section" aria-labelledby="show-posts-heading"><h3 class="archive-search-panel-heading" id="show-posts-heading">Show posts from</h3>          <fieldset class="source-filter">
-            <legend class="sr-only">Choose post sources</legend>
-            <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
-            <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
-            <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
-            <label><input type="checkbox" name="source" value="community" checked> Community First</label>
-          </fieldset></section><section class="export-overview" aria-label="Export filtered posts">
+        </section><section class="export-overview" aria-label="Export filtered posts">
           <h3>Export</h3>
           <div class="export-actions">
             <button class="export-button" id="export-csv" type="button">Export CSV</button>
@@ -1047,6 +1047,17 @@
       renderCombined();
     })
   );
+  document.querySelectorAll("[data-persisted-accordion]").forEach(details => {
+    const key = "nwfba-accordion-" + details.dataset.persistedAccordion;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) details.open = saved === "open";
+    } catch { /* Storage may be unavailable. */ }
+    details.addEventListener("toggle", () => {
+      try { localStorage.setItem(key, details.open ? "open" : "closed"); } catch { /* Storage may be unavailable. */ }
+    });
+  });
+
   const floatingToolbar = document.getElementById("floating-toolbar");
   const floatingSearchPanel = document.getElementById("floating-search-panel");
   const floatingSearchButton = document.getElementById("toggle-floating-search");
@@ -1081,7 +1092,7 @@
     if (opening) floatingSearch.focus();
   });
 
-  const sourceSection = document.querySelector(".source-filter-section > .source-filter");
+  const sourceSection = document.querySelector(".source-filter-section");
   sourceSection.addEventListener("change", syncFloatingSources);
   function syncFloatingControls() {
     syncFloatingSources();
