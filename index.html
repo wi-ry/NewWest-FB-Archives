@@ -275,11 +275,6 @@
       .floating-toolbar .floating-search-button{flex:0 0 38px;width:38px;height:38px;min-height:38px}
       .floating-toolbar .floating-source-filter{flex:1 1 100%;flex-wrap:wrap;width:100%;max-width:100%;height:auto;min-height:0;gap:6px;overflow:visible}
       .floating-toolbar .floating-source-filter>label{height:34px;min-height:34px;padding:0 9px;font-size:.76rem}
-      /* Facebook's cross-origin iframe keeps a fixed internal layout on narrow screens.
-         Hide it on mobile rather than showing a clipped post; use a fluid link card instead. */
-      .embed-frame .fb-post,.embed-frame .fb-video{display:none!important}
-      .embed-mobile-link{position:static;inset:auto;z-index:auto;display:flex;min-height:76px;align-items:center;justify-content:center;padding:16px;background:#eef3fa;color:#173755;text-decoration:none;font-size:.9rem;font-weight:700;text-shadow:none;touch-action:pan-y;border-radius:8px}
-      .embed-mobile-link span{padding:9px 14px;border-radius:999px;background:#fff;border:1px solid #c8d5e5}
     }
     /* Give archived comments a quiet pull-quote treatment without changing related-post cards. */
     .comments:not(.related-posts) .comment{
@@ -646,6 +641,24 @@
     return Math.max(1, Math.min(preferredWidth, availableWidth));
   }
 
+  function resizeFacebookEmbed(frame, shell, url) {
+    const width = embedWidth(url, shell);
+    const plugin = frame.querySelector(".fb-post,.fb-video");
+    if (plugin && plugin.style.getPropertyValue("width") !== width + "px") {
+      plugin.style.setProperty("width", width + "px", "important");
+      plugin.style.setProperty("max-width", "100%", "important");
+    }
+    frame.querySelectorAll("iframe").forEach(iframe => {
+      if (iframe.style.getPropertyValue("width") !== width + "px") {
+        iframe.style.setProperty("width", width + "px", "important");
+        iframe.style.setProperty("max-width", "100%", "important");
+      }
+      if (iframe.getAttribute("width") !== String(width)) {
+        iframe.setAttribute("width", String(width));
+      }
+    });
+  }
+
   async function activateEmbed(container, post) {
     if (container.dataset.loaded === "true") return;
     container.dataset.loaded = "true";
@@ -656,25 +669,20 @@
       const width = embedWidth(post.url, container);
       frame.style.width = "100%";
       plugin.setAttribute("data-href", post.url);
-      // Facebook requires data-width to be at least 350px. On mobile its
-      // embed automatically scales to the container, so leave data-width unset.
-      if (!window.matchMedia("(max-width: 720px)").matches && width >= 350) {
-        plugin.setAttribute("data-width", String(width));
-      }
+      if (width >= 350) plugin.setAttribute("data-width", String(width));
       plugin.setAttribute("data-show-text", "true");
       plugin.setAttribute("data-allowfullscreen", "true");
-      if (window.matchMedia("(max-width: 720px)").matches) {
-        const mobileLink = makeElement("a", "embed-mobile-link");
-        mobileLink.href = post.url;
-        mobileLink.target = "_blank";
-        mobileLink.rel = "noopener noreferrer";
-        mobileLink.setAttribute("aria-label", "Open this Facebook post");
-        mobileLink.append(makeElement("span", "", "Open on Facebook"));
-        frame.append(plugin, mobileLink);
-      } else {
-        frame.append(plugin);
-      }
+      frame.append(plugin);
       container.replaceChildren(frame);
+
+      const resize = () => resizeFacebookEmbed(frame, container, post.url);
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(container);
+      const mutationObserver = new MutationObserver(resize);
+      mutationObserver.observe(frame, { childList: true, subtree: true });
+      container._embedResizeObserver = resizeObserver;
+      container._embedMutationObserver = mutationObserver;
+      resize();
       window.FB.XFBML.parse(frame);
     } catch (error) {
       container.dataset.loaded = "false";
@@ -1128,7 +1136,11 @@
     state.filteredItems = filtered;
     renderActivityOverview(filtered);
 
-    feed.querySelectorAll(".embed-shell").forEach(shell => state.embedObserver?.unobserve(shell));
+    feed.querySelectorAll(".embed-shell").forEach(shell => {
+      state.embedObserver?.unobserve(shell);
+      shell._embedResizeObserver?.disconnect();
+      shell._embedMutationObserver?.disconnect();
+    });
     feed.replaceChildren();
     if (!selectedKeys.length) {
       feed.append(makeElement("div", "state", "Select at least one source to see archived posts."));
