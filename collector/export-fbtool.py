@@ -1,5 +1,6 @@
 import json
 import sqlite3
+import unicodedata
 from pathlib import Path
 from urllib.parse import parse_qs, urlencode, urlsplit
 
@@ -38,11 +39,11 @@ def is_mayor_post(url: str) -> bool:
 
 ARCHIVES = {
     "nwprogress": {
-        "path": COLLECTOR_DIR / "archive" / "posts.jsonl",
+        "path": COLLECTOR_DIR / "archive" / "profile-nwp.jsonl",
         "accept": is_nwp_post,
     },
     "61597455809774": {
-        "path": COLLECTOR_DIR / "archive" / "profile-61597455809774.jsonl",
+        "path": COLLECTOR_DIR / "archive" / "profile-mayor.jsonl",
         "accept": is_mayor_post,
     },
     CITY_SLUG: {
@@ -217,6 +218,65 @@ def merge_record(existing: dict, new_data: dict) -> dict:
     return merged
 
 
+def _content_dedupe_key(record: dict) -> tuple[str, str] | None:
+    """Identify exact same-day copies within one source archive."""
+    published_date = record.get("publishedDate")
+    description = record.get("description")
+    if not isinstance(published_date, str) or not published_date.strip():
+        return None
+    if not isinstance(description, str) or not description.strip():
+        return None
+
+    normalized_description = " ".join(
+        unicodedata.normalize("NFKC", description).casefold().split()
+    )
+    if not normalized_description:
+        return None
+    return published_date.strip(), normalized_description
+
+
+def deduplicate_records(records: dict[str, dict]) -> tuple[dict[str, dict], int]:
+    """Merge same-day identical posts, retaining every alternate Facebook URL."""
+    deduplicated: dict[str, dict] = {}
+    content_urls: dict[tuple[str, str], str] = {}
+    duplicates_merged = 0
+
+    # Stable URL ordering makes the retained permalink deterministic across runs.
+    for url, record in sorted(records.items()):
+        key = _content_dedupe_key(record)
+        if key is None or key not in content_urls:
+            deduplicated[url] = record.copy()
+            if key is not None:
+                content_urls[key] = url
+            continue
+
+        canonical_url = content_urls[key]
+        merged = merge_record(deduplicated[canonical_url], record)
+        merged["url"] = canonical_url
+
+        alternate_urls = set()
+        for source in (deduplicated[canonical_url], record):
+            existing_urls = source.get("duplicateUrls", [])
+            if isinstance(existing_urls, list):
+                alternate_urls.update(
+                    item for item in existing_urls
+                    if isinstance(item, str) and item
+                )
+        alternate_urls.add(url)
+        alternate_urls.discard(canonical_url)
+        if alternate_urls:
+            merged["duplicateUrls"] = sorted(alternate_urls)
+
+        merged["publishedAt"] = _earliest_timestamp(
+            deduplicated[canonical_url].get("publishedAt"),
+            record.get("publishedAt"),
+        )
+        deduplicated[canonical_url] = merged
+        duplicates_merged += 1
+
+    return deduplicated, duplicates_merged
+
+
 def load_existing(archive_path: Path) -> dict[str, dict]:
     records: dict[str, dict] = {}
     if not archive_path.exists():
@@ -338,6 +398,7 @@ def export_archives(
 
     counts = {}
     for slug, records in archives.items():
+        records, duplicates_merged = deduplicate_records(records)
         archive_path = selected_archives[slug]["path"]
         archive_path.parent.mkdir(parents=True, exist_ok=True)
         contents = "\n".join(
@@ -349,7 +410,10 @@ def export_archives(
             encoding="utf-8",
         )
         counts[slug] = len(records)
-        print(f"Exported {len(records)} posts to {archive_path}")
+        print(
+            f"Exported {len(records)} posts to {archive_path} "
+            f"({duplicates_merged} duplicate-content records merged)"
+        )
     return counts
 
 
