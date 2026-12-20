@@ -658,7 +658,7 @@
     ].reduce((total, value) => total + Number.parseFloat(value || "0"), 0);
     const availableWidth = Math.floor(shell.getBoundingClientRect().width - horizontalInsets);
     const width = Math.max(1, Math.min(preferredWidth, availableWidth));
-    return window.__fbEmbedMode === "video220" && VIDEO_URL_OVERRIDES.has(url)
+    return window.__fbEmbedMode === "video220" && isReel(targetUrl)
       ? Math.max(220, width)
       : width;
   }
@@ -721,7 +721,7 @@
     // The video220 test mode deliberately passes a supported minimum width
     // instead of allowing Facebook to choose its default width and squeezing
     // the generated cross-origin iframe afterward.
-    if (window.__fbEmbedMode === "video220" && VIDEO_URL_OVERRIDES.has(url)) {
+    if (window.__fbEmbedMode === "video220" && isVideo) {
       plugin.setAttribute("data-width", String(Math.max(220, width)));
     } else if (width >= 350) {
       plugin.setAttribute("data-width", String(width));
