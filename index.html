@@ -11,13 +11,10 @@
     (() => {
       try {
         const saved = localStorage.getItem("nwfba-theme");
-        const theme = ["light", "dark", "system"].includes(saved) ? saved : "system";
-        const dark = theme === "dark" || (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        const dark = saved === "dark" || (saved !== "light" && saved === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
         document.documentElement.dataset.theme = dark ? "dark" : "light";
-        document.documentElement.dataset.themePreference = theme;
       } catch {
-        document.documentElement.dataset.theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-        document.documentElement.dataset.themePreference = "system";
+        document.documentElement.dataset.theme = "light";
       }
     })();
   </script>
@@ -165,17 +162,15 @@
     :root[data-theme="dark"] .export-button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
     .header-inner{position:relative}
     .theme-controls{position:absolute;right:24px;top:24px;display:flex;align-items:center;gap:10px}
-    .system-theme{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
-    .system-theme input{width:16px;height:16px;accent-color:#8db8ff}
     .theme-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #8fa5c7;border-radius:50%;background:#233766;color:#fff;cursor:pointer}
     .theme-toggle:hover{background:#304b82}
     .theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .theme-toggle:focus-visible,.system-theme input:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    .theme-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
     .pagination{flex-wrap:wrap}
     .page-size-control{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;color:var(--muted);white-space:nowrap}
     .page-size-select{min-height:34px;padding:5px 8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
     :root[data-theme="dark"] .page-size-select{background:#202b3b;color:var(--ink);border-color:#465368}
-    @media(max-width:720px){.theme-controls{top:18px;right:18px;gap:7px}.system-theme{font-size:.76rem}.theme-toggle{width:36px;height:36px}.header-inner{padding-right:18px}.eyebrow{padding-right:145px}.pagination{gap:8px}.page-size-control{width:100%;justify-content:center;order:-1}}
+    @media(max-width:720px){.theme-controls{top:18px;right:18px}.theme-toggle{width:36px;height:36px}.header-inner{padding-right:18px}.eyebrow{padding-right:145px}.pagination{gap:8px}.page-size-control{width:100%;justify-content:center;order:-1}}
 
   </style>
 </head>
@@ -186,7 +181,6 @@
       <h1><a href="./" aria-label="New West Facebook Post Archive home">New West Facebook Post Archive</a></h1>
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
       <div class="theme-controls">
-        <label class="system-theme" for="system-theme"><input id="system-theme" type="checkbox"> System</label>
         <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
       </div>
     </div>
@@ -290,7 +284,6 @@
 (() => {
   "use strict";
   const themeButton = document.getElementById("theme-toggle");
-  const systemTheme = document.getElementById("system-theme");
   const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>';
   const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg>';
   function applyTheme(isDark, persist = false) {
@@ -300,29 +293,19 @@
     themeButton.setAttribute("aria-label", label);
     themeButton.title = label;
     if (persist) {
-      try { localStorage.setItem("nwfba-theme", systemTheme.checked ? "system" : (isDark ? "dark" : "light")); } catch { /* Storage may be unavailable. */ }
+      try { localStorage.setItem("nwfba-theme", isDark ? "dark" : "light"); } catch { /* Storage may be unavailable. */ }
     }
   }
   function applySavedTheme() {
-    let saved = "system";
-    try { saved = localStorage.getItem("nwfba-theme") || "system"; } catch { /* Storage may be unavailable. */ }
-    if (!["light", "dark", "system"].includes(saved)) saved = "system";
-    systemTheme.checked = saved === "system";
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(saved === "dark" || (saved === "system" && prefersDark));
+    let saved = null;
+    try { saved = localStorage.getItem("nwfba-theme"); } catch { /* Storage may be unavailable. */ }
+    // Migrate an older System preference to the appearance it resolved to on this device.
+    const isDark = saved === "dark" || (saved !== "light" && document.documentElement.dataset.theme === "dark");
+    applyTheme(isDark);
   }
   applySavedTheme();
-  systemTheme.addEventListener("change", () => {
-    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
-    applyTheme(systemTheme.checked ? prefersDark : document.documentElement.dataset.theme === "dark", true);
-  });
   themeButton.addEventListener("click", () => {
-    const nextIsDark = document.documentElement.dataset.theme !== "dark";
-    systemTheme.checked = false;
-    applyTheme(nextIsDark, true);
-  });
-  window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", event => {
-    if (systemTheme.checked) applyTheme(event.matches);
+    applyTheme(document.documentElement.dataset.theme !== "dark", true);
   });
 
   const ARCHIVES = {
