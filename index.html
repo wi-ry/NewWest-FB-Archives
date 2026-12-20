@@ -73,6 +73,13 @@
     .source-filter label{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;padding:7px 13px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
+    .archive-controls .exact-phrase-toggle{display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin-top:10px;padding:7px 13px;border:1px solid #d8dee8;border-radius:999px;background:#f3f5f8;color:#667085;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+    .archive-controls .exact-phrase-toggle:has(input:checked){background:#e8edf4;border-color:#c5cfdd;color:#475467}
+    .archive-controls .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
+    .archive-controls .exact-phrase-toggle input{accent-color:#98a2b3}
+    :root[data-theme="dark"] .archive-controls .exact-phrase-toggle{background:#343b47;border-color:#4b5565;color:#c1c8d2}
+    :root[data-theme="dark"] .archive-controls .exact-phrase-toggle:has(input:checked){background:#414b5a;border-color:#626f82;color:#e0e5ec}
+
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
