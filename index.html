@@ -21,19 +21,23 @@
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
     .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
-    .floating-toolbar{position:fixed;z-index:1000;top:12px;left:50%;transform:translateX(-50%);width:min(100% - 28px,1040px);padding:10px 12px;background:#fff;border:1px solid #cbd2dc;border-radius:13px;box-shadow:0 8px 28px #17203324}
-    .floating-toolbar[hidden],.floating-search-panel[hidden]{display:none}
-    .floating-toolbar-row{display:flex;align-items:center;gap:12px}
+    .floating-toolbar{position:fixed;z-index:1000;top:0;left:0;width:100%;padding:10px 18px 11px;background:#172554;color:#fff;border:0;border-bottom:4px solid #d7a94b;border-radius:0 0 10px 10px;box-shadow:0 8px 24px #17203330;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:opacity .22s ease,transform .28s ease,visibility .22s}
+    .floating-toolbar.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
+    .floating-toolbar-row{display:flex;align-items:center;gap:12px;max-width:1040px;margin:0 auto}
     .floating-source-filter{flex:1;min-width:0;margin:0;gap:7px}
-    .floating-source-filter label{padding:6px 11px;font-size:.82rem}
+    .floating-source-filter label{padding:6px 11px;font-size:.82rem;background:transparent;border-color:#aab9d2;color:#fff}
+    .floating-source-filter label:has(input:checked){background:#d7a94b;border-color:#d7a94b;color:#172554}
+    .floating-source-filter label:has(input:focus-visible){outline-color:#fff}
     .floating-source-filter legend{display:none}
-    .floating-search-button{flex:none;border:0;border-radius:9px;background:var(--accent);color:#fff;padding:9px 15px;font-weight:700;cursor:pointer}
-    .floating-search-button:hover{background:#183f7d}
-    .floating-search-button:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
-    .floating-search-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;padding-top:10px;margin-top:10px;border-top:1px solid var(--line)}
+    .floating-search-button{flex:none;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;padding:9px 15px;font-weight:750;cursor:pointer}
+    .floating-search-button:hover{background:#e5bd69}
+    .floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    .floating-search-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;max-width:1040px;margin:10px auto 0;padding-top:10px;border-top:1px solid #ffffff45}
     .floating-search-panel .search{width:100%}
+    .floating-search-panel .sort,.floating-search-panel .exact-phrase-toggle{background:#fff;color:var(--ink)}
     .floating-exact-toggle{padding:8px 10px}
-    @media(max-width:720px){.floating-toolbar{top:6px;padding:9px}.floating-toolbar-row{align-items:flex-start;gap:8px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-search-button{padding:8px 11px}.floating-search-panel{grid-template-columns:1fr 1fr}.floating-search-panel .search{grid-column:1/-1}}
+    @media(max-width:720px){.floating-toolbar{padding:9px 10px 10px}.floating-toolbar-row{align-items:flex-start;gap:8px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-search-button{padding:8px 11px}.floating-search-panel{grid-template-columns:1fr 1fr}.floating-search-panel .search{grid-column:1/-1}}
+    @media(prefers-reduced-motion:reduce){.floating-toolbar{transition:none}}
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
     .advanced-tools summary::-webkit-details-marker{display:none}
@@ -123,7 +127,7 @@
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
     </div>
   </header>
-  <div class="floating-toolbar" id="floating-toolbar" aria-label="Quick archive filters" hidden>
+  <div class="floating-toolbar" id="floating-toolbar" aria-label="Quick archive filters" aria-hidden="true">
     <div class="floating-toolbar-row">
       <fieldset class="source-filter floating-source-filter" aria-label="Show posts from">
         <legend>Show posts from</legend>
@@ -926,7 +930,7 @@
   };
   document.querySelectorAll('input[name="source"]').forEach(input =>
     input.addEventListener("change", () => {
-      syncFloatingSources();
+      syncFloatingControls();
       state.page = 1;
       updateYearOptions();
       syncFiltersToUrl();
@@ -983,17 +987,22 @@
     if (opening) floatingSearch.focus();
   });
 
-  const sourceSection = document.querySelector(".source-filter");
-  function updateFloatingToolbar() {
-    const bounds = sourceSection.getBoundingClientRect();
-    floatingToolbar.hidden = bounds.bottom > 0;
+  // Target the original filter group explicitly; the floating toolbar has its own copy.
+  const sourceSection = document.querySelector(".archive-controls > .source-filter");
+  function syncFloatingControls() {
     syncFloatingSources();
     floatingSearch.value = document.getElementById("search").value;
     floatingSearchIn.value = document.getElementById("search-in").value;
     floatingExactPhrase.checked = document.getElementById("exact-phrase").checked;
   }
+  function updateFloatingToolbar() {
+    const shouldShow = sourceSection.getBoundingClientRect().bottom <= 0;
+    floatingToolbar.classList.toggle("is-visible", shouldShow);
+    floatingToolbar.setAttribute("aria-hidden", String(!shouldShow));
+  }
   window.addEventListener("scroll", updateFloatingToolbar, { passive: true });
   window.addEventListener("resize", updateFloatingToolbar);
+  syncFloatingControls();
   updateFloatingToolbar();
 
   document.getElementById("search").addEventListener("input", () => {
