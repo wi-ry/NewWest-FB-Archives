@@ -181,7 +181,7 @@
     .embed-placeholder{display:flex;align-items:center;justify-content:space-between;gap:12px}
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
-    .embed-frame{position:relative;display:block;width:100%;max-width:100%;min-width:0;min-height:120px;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:none}.embed-scaler{display:block;transform-origin:0 0;touch-action:pan-y pinch-zoom}.embed-scaler .fb-post,.embed-scaler .fb-video,.embed-scaler .fb_iframe_widget,.embed-scaler .fb_iframe_widget>span{display:block!important;vertical-align:top!important}.embed-scaler iframe{display:block;border:0;touch-action:pan-y pinch-zoom}.embed-mobile-link{display:none}
+    .embed-frame{position:relative;display:block;width:100%;max-width:100%;min-width:0;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.embed-frame,.embed-frame .fb-post,.embed-frame .fb-video{display:block;width:100%!important;max-width:100%!important;min-width:0!important;overflow:hidden;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.embed-frame iframe{display:block;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box;touch-action:pan-y pinch-zoom;overscroll-behavior-x:contain}.embed-mobile-link{display:none}
     .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
     .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
     .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -197,8 +197,8 @@
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
-    @media(max-width:900px){.archive-layout{grid-template-columns:minmax(0,1fr)}.archive-main-column,.archive-sidebar-column{grid-template-columns:minmax(0,1fr);position:static}}
-    @media(max-width:720px){.post{padding:15px 15px 10px}.post-footer{align-items:flex-start;flex-wrap:wrap}.source-note{width:100%}.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:minmax(0,1fr)}.post{padding:15px}footer{padding:0 14px 24px}}
+    @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.archive-main-column,.archive-sidebar-column{grid-template-columns:minmax(0,1fr);position:static}}
+    @media(max-width:720px){.post{padding:15px 15px 10px}.post-footer{align-items:flex-start;flex-wrap:wrap}.source-note{width:100%}.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
     :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
     :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
@@ -628,34 +628,58 @@
     return state.sdkPromise;
   }
 
-  const FB_MIN_WIDTH = 350;
-
-  function embedLayout(url, shell) {
-    const preferred = isReel(url) ? 500 : 552;
+  function embedWidth(url, shell) {
+    const preferredWidth = isReel(url) ? 500 : 552;
     const style = window.getComputedStyle(shell);
-    const insets = [
+    const horizontalInsets = [
       style.paddingLeft,
       style.paddingRight,
       style.borderLeftWidth,
       style.borderRightWidth
     ].reduce((total, value) => total + Number.parseFloat(value || "0"), 0);
-    const available = Math.max(1, Math.floor(shell.getBoundingClientRect().width - insets));
-    // Facebook accepts embedded content widths from 350px upward. Render at
-    // that native width, then scale the complete embed to fit narrow shells.
-    const fbWidth = Math.max(FB_MIN_WIDTH, Math.min(preferred, available));
-    return { fbWidth, scale: Math.min(1, available / fbWidth) };
+    const availableWidth = Math.floor(shell.getBoundingClientRect().width - horizontalInsets);
+    return Math.max(1, Math.min(preferredWidth, availableWidth));
   }
 
-  function renderFacebookEmbed(scaler, url, fbWidth) {
+  function resizeFacebookEmbed(frame, shell, url) {
+    const width = embedWidth(url, shell);
+    const plugin = frame.querySelector(".fb-post,.fb-video");
+    if (plugin) {
+      if (plugin.style.getPropertyValue("width") !== width + "px") {
+        plugin.style.setProperty("width", width + "px", "important");
+      }
+      plugin.style.setProperty("max-width", "100%", "important");
+      plugin.style.setProperty("display", "block", "important");
+    }
+    frame.querySelectorAll("iframe").forEach(iframe => {
+      if (iframe.style.getPropertyValue("width") !== width + "px") {
+        iframe.style.setProperty("width", width + "px", "important");
+      }
+      iframe.style.setProperty("min-width", "0", "important");
+      iframe.style.setProperty("max-width", "100%", "important");
+      iframe.style.setProperty("display", "block", "important");
+      if (iframe.getAttribute("width") !== String(width)) {
+        iframe.setAttribute("width", String(width));
+      }
+    });
+  }
+
+  function renderFacebookEmbed(frame, shell, url, width) {
     const plugin = makeElement("div", isReel(url) ? "fb-video" : "fb-post");
     plugin.setAttribute("data-href", url);
-    plugin.setAttribute("data-width", String(fbWidth));
+    // Facebook Embedded Posts only accepts an explicit width from 350–750px.
+    // Below that threshold, omit data-width and constrain the generated iframe to the shell.
+    if (width >= 350) plugin.setAttribute("data-width", String(width));
     plugin.setAttribute("data-show-text", "true");
     plugin.setAttribute("data-allowfullscreen", "true");
-    scaler.style.width = fbWidth + "px";
-    scaler.dataset.fbWidth = String(fbWidth);
-    scaler.replaceChildren(plugin);
-    window.FB.XFBML.parse(scaler);
+    frame.dataset.renderedWidth = String(width);
+    frame.replaceChildren(plugin);
+
+    // Facebook owns the cross-origin iframe's document and content height.
+    // Re-parsing at the new supported width makes the SDK recalculate that height;
+    // the callback reapplies our measured width to the iframe it generated.
+    window.FB.XFBML.parse(frame, () => resizeFacebookEmbed(frame, shell, url));
+    resizeFacebookEmbed(frame, shell, url);
   }
 
   async function activateEmbed(container, post) {
@@ -664,51 +688,40 @@
     try {
       await loadFacebookSdk();
       const frame = makeElement("div", "embed-frame");
-      const scaler = makeElement("div", "embed-scaler");
-      frame.append(scaler);
+      frame.style.width = "100%";
       container.replaceChildren(frame);
 
-      let scale = 1;
-      let timeout = null;
-
-      // offsetHeight is the untransformed Facebook layout height. Apply the
-      // same scale to the clipping frame so it ends exactly after the content.
-      const syncHeight = () => {
-        const height = scaler.offsetHeight;
-        if (height > 0) frame.style.height = Math.ceil(height * scale) + "px";
+      let resizeTimeout = null;
+      const resize = () => {
+        if (resizeTimeout !== null) window.clearTimeout(resizeTimeout);
+        resizeTimeout = window.setTimeout(() => {
+          resizeTimeout = null;
+          const width = embedWidth(post.url, container);
+          if (frame.dataset.renderedWidth === String(width)) {
+            // Keep PR #50's direct sizing behaviour even when Facebook changes
+            // or replaces its generated iframe without changing the shell width.
+            resizeFacebookEmbed(frame, container, post.url);
+            return;
+          }
+          // A CSS width change alone cannot resize Facebook's cross-origin
+          // content or recalculate its height. Re-render only on a real width
+          // change, then size the newly generated iframe in the parse callback.
+          renderFacebookEmbed(frame, container, post.url, width);
+        }, 300);
       };
-      const applyLayout = () => {
-        const layout = embedLayout(post.url, container);
-        scale = layout.scale;
-        scaler.style.transform = scale < 1 ? "scale(" + scale + ")" : "";
-        if (scaler.dataset.fbWidth !== String(layout.fbWidth)) {
-          renderFacebookEmbed(scaler, post.url, layout.fbWidth);
-        }
-        syncHeight();
-      };
 
-      const heightObserver = new ResizeObserver(syncHeight);
-      heightObserver.observe(scaler);
-
-      const widthObserver = new ResizeObserver(() => {
-        if (timeout !== null) window.clearTimeout(timeout);
-        timeout = window.setTimeout(() => {
-          timeout = null;
-          applyLayout();
-        }, 150);
-      });
-      widthObserver.observe(container);
-
-      container._embedResizeObserver = widthObserver;
-      // Keep the existing cleanup hook name; this observer tracks SDK content
-      // height changes within the scaler, including iframe insertion/resizing.
-      container._embedMutationObserver = heightObserver;
+      const resizeObserver = new ResizeObserver(resize);
+      resizeObserver.observe(container);
+      const mutationObserver = new MutationObserver(() => resizeFacebookEmbed(frame, container, post.url));
+      mutationObserver.observe(frame, { childList: true, subtree: true });
+      container._embedResizeObserver = resizeObserver;
+      container._embedMutationObserver = mutationObserver;
       container._embedResizeTimeout = () => {
-        if (timeout !== null) window.clearTimeout(timeout);
-        timeout = null;
+        if (resizeTimeout !== null) window.clearTimeout(resizeTimeout);
+        resizeTimeout = null;
       };
 
-      applyLayout();
+      renderFacebookEmbed(frame, container, post.url, embedWidth(post.url, container));
     } catch (error) {
       container.dataset.loaded = "false";
       container.replaceChildren(makeElement("p", "source-note", error.message));
