@@ -431,6 +431,11 @@
     return new Set((post.description || "").toLocaleLowerCase().match(/[\p{L}\p{N}]{4,}/gu)?.filter(term => !RELATED_STOP_WORDS.has(term)) || []);
   }
 
+  function relatedPostKey(post) {
+    const description = (post.description || "").normalize("NFKC").toLocaleLowerCase().replace(/\s+/g, " ").trim();
+    return publicationDateKey(post) + "\u0000" + description;
+  }
+
   function findRelatedPosts(post, archiveKey) {
     const terms = relatedTerms(post);
     if (terms.size < 2) return [];
@@ -453,7 +458,17 @@
         matches.push({ post: candidate, archiveKey: candidateKey, overlap, score, deltaDays });
       });
     });
-    return matches.sort((a, b) => b.score - a.score || a.deltaDays - b.deltaDays).slice(0, 3);
+
+    const seen = new Set();
+    return matches
+      .sort((a, b) => b.score - a.score || a.deltaDays - b.deltaDays)
+      .filter(match => {
+        const key = relatedPostKey(match.post);
+        if (seen.has(key)) return false;
+        seen.add(key);
+        return true;
+      })
+      .slice(0, 3);
   }
 
   function createPostCard(post, index, archiveKey) {
