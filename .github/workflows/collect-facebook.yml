@@ -31,21 +31,60 @@ jobs:
           submodules: recursive
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.15.3'
+      - name: Provision portable Python and create virtual environment
+        run: |
+          $pythonVersion = "3.15.3"
+          $archiveName = "cpython-3.15.3+20261211-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+          $archiveUrl = "https://github.com/astral-sh/python-build-standalone/releases/download/20261211/cpython-3.15.3%2B20261211-x86_64-pc-windows-msvc-install_only_stripped.tar.gz"
+          $expectedSha256 = "d6205403f8dff62c5351d99dc6dbd799e5a12032d8e7c93ab25f9e1b267f93c4"
+          $pythonRoot = Join-Path $env:RUNNER_TEMP "newwest-python-$pythonVersion"
+          $archivePath = Join-Path $env:RUNNER_TEMP $archiveName
+          $venvPath = Join-Path $env:GITHUB_WORKSPACE ".venv"
+          $browserPath = Join-Path $env:RUNNER_TEMP "newwest-playwright-browsers"
 
-      - name: Verify installed Python
+          Remove-Item $pythonRoot -Recurse -Force -ErrorAction SilentlyContinue
+          Remove-Item $venvPath -Recurse -Force -ErrorAction SilentlyContinue
+          New-Item -ItemType Directory -Path $pythonRoot -Force | Out-Null
+
+          Invoke-WebRequest -Uri $archiveUrl -OutFile $archivePath
+          $actualSha256 = (Get-FileHash -Path $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
+          if ($actualSha256 -ne $expectedSha256) {
+            throw "Portable Python archive checksum mismatch. Expected $expectedSha256; received $actualSha256."
+          }
+
+          tar -xzf $archivePath -C $pythonRoot
+          if ($LASTEXITCODE -ne 0) { throw "Portable Python extraction failed with exit code $LASTEXITCODE" }
+
+          $basePython = Get-ChildItem -Path $pythonRoot -Filter "python.exe" -File -Recurse |
+            Select-Object -First 1 -ExpandProperty FullName
+          if (-not $basePython) { throw "python.exe was not found in the portable Python archive." }
+
+          & $basePython --version
+          if ($LASTEXITCODE -ne 0) { throw "Portable Python could not start." }
+
+          & $basePython -m venv $venvPath
+          if ($LASTEXITCODE -ne 0) { throw "Virtual environment creation failed with exit code $LASTEXITCODE" }
+
+          $venvPython = Join-Path $venvPath "Scripts/python.exe"
+          if (-not (Test-Path $venvPython)) { throw "Virtual environment Python was not created: $venvPython" }
+          & $venvPython --version
+          if ($LASTEXITCODE -ne 0) { throw "Virtual environment Python could not start." }
+          & $venvPython -m pip --version
+          if ($LASTEXITCODE -ne 0) { throw "pip is not available in the virtual environment." }
+
+          New-Item -ItemType Directory -Path $browserPath -Force | Out-Null
+          Add-Content -Path $env:GITHUB_PATH -Value (Join-Path $venvPath "Scripts")
+          Add-Content -Path $env:GITHUB_ENV -Value "VIRTUAL_ENV=$venvPath"
+          Add-Content -Path $env:GITHUB_ENV -Value "PLAYWRIGHT_BROWSERS_PATH=$browserPath"
+
+      - name: Verify isolated Python environment
         run: |
           Get-Command python | Format-List Source
           python --version
           python -m pip --version
-
-      - name: Test archive exporter and deduplication
-        run: |
-          python -m unittest discover -s collector/tests -p 'test_*.py'
-          if ($LASTEXITCODE -ne 0) { throw "Archive exporter and deduplication tests failed with exit code $LASTEXITCODE" }
+          if ($env:VIRTUAL_ENV -ne (Join-Path $env:GITHUB_WORKSPACE ".venv")) {
+            throw "Python is not running from the workspace virtual environment."
+          }
 
       - name: Install fbtool dependencies and Chromium
         working-directory: collector
@@ -56,6 +95,11 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "fbtool dependency installation failed with exit code $LASTEXITCODE" }
           python -m playwright install chromium
           if ($LASTEXITCODE -ne 0) { throw "Playwright Chromium installation failed with exit code $LASTEXITCODE" }
+
+      - name: Test archive exporter and deduplication
+        run: |
+          python -m unittest discover -s collector/tests -p 'test_*.py'
+          if ($LASTEXITCODE -ne 0) { throw "Archive exporter and deduplication tests failed with exit code $LASTEXITCODE" }
 
       - name: Prepare fbtool configuration and use Aurora's persistent profile
         run: |
