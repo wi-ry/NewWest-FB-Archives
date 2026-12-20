@@ -46,7 +46,7 @@ function parseArchivePost(value: unknown, lineNumber: number): ArchivePost {
 
   return {
     url,
-    description,
+    description: description ?? null,
     publishedDate,
     ...(publishedAt === undefined ? {} : { publishedAt }),
     ...(comments === undefined ? {} : { comments }),
