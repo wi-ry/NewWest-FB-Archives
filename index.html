@@ -164,7 +164,6 @@
     :root[data-theme="dark"] .export-button{background:#202b3b;color:var(--ink);border-color:#465368}
     :root[data-theme="dark"] .export-button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
     .header-inner{position:relative}
-.header-inner{padding-right:18px}.eyebrow{padding-right:125px}}    .header-inner{position:relative}
     .theme-controls{position:absolute;right:24px;top:24px;display:flex;align-items:center;gap:10px}
     .system-theme{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .system-theme input{width:16px;height:16px;accent-color:#8db8ff}
@@ -292,12 +291,11 @@
   "use strict";
   const themeButton = document.getElementById("theme-toggle");
   const systemTheme = document.getElementById("system-theme");
-  const themePreference = () => systemTheme.checked ? "system" : "manual";
   const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>';
   const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg>';
   function applyTheme(isDark, persist = false) {
     document.documentElement.dataset.theme = isDark ? "dark" : "light";
-    themeButton.innerHTML = isDark ? sunIcon : moonIcon;
+    themeButton.innerHTML = isDark ? moonIcon : sunIcon;
     const label = isDark ? "Switch to light theme" : "Switch to dark theme";
     themeButton.setAttribute("aria-label", label);
     themeButton.title = label;
@@ -308,6 +306,7 @@
   function applySavedTheme() {
     let saved = "system";
     try { saved = localStorage.getItem("nwfba-theme") || "system"; } catch { /* Storage may be unavailable. */ }
+    if (!["light", "dark", "system"].includes(saved)) saved = "system";
     systemTheme.checked = saved === "system";
     const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
     applyTheme(saved === "dark" || (saved === "system" && prefersDark));
