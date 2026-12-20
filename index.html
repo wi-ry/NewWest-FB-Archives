@@ -96,12 +96,13 @@
     .source-filter label{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;padding:7px 13px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
-    .archive-search-panel .exact-phrase-toggle{display:inline-flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin-top:10px;padding:7px 13px;border:1px solid #d8dee8;border-radius:999px;background:#f3f5f8;color:#667085;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
-    .archive-search-panel .exact-phrase-toggle:has(input:checked){background:#e8edf4;border-color:#c5cfdd;color:#475467}
+    .archive-search-panel .exact-phrase-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:100%;height:44px;min-height:44px;margin:0;padding:7px 13px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;font-size:.88rem;font-weight:600;line-height:1;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+    .archive-search-panel .exact-phrase-toggle:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .archive-search-panel .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
-    .archive-search-panel .exact-phrase-toggle input{accent-color:#98a2b3}
-    :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle{background:#343b47;border-color:#4b5565;color:#c1c8d2}
-    :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle:has(input:checked){background:#414b5a;border-color:#626f82;color:#e0e5ec}
+    .archive-search-panel .exact-phrase-toggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+    .archive-search-panel .exact-phrase-toggle:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
+    :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle{background:var(--card);border-color:#4b5565;color:var(--ink)}
+    :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
 
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
@@ -275,17 +276,29 @@
             </div>
           </details>
         </section><section class="export-overview" aria-label="Export filtered posts">
-          <h3>Export</h3>
-          <div class="export-actions">
-            <button class="export-button" id="export-csv" type="button">Export CSV</button>
-            <button class="export-button" id="export-json" type="button">Export JSON</button>
-          </div>
+          <details class="advanced-tools" data-persisted-accordion="export" open>
+            <summary id="export-heading">Export</summary>
+            <div class="advanced-tools-content">
+              <div class="export-actions">
+                <button class="export-button" id="export-csv" type="button">Export CSV</button>
+                <button class="export-button" id="export-json" type="button">Export JSON</button>
+              </div>
+            </div>
+          </details>
         </section><section class="coverage-overview" aria-label="Archive coverage">
-          <h3>Archive coverage</h3>
-          <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
+          <details class="advanced-tools" data-persisted-accordion="coverage" open>
+            <summary id="coverage-heading">Archive coverage</summary>
+            <div class="advanced-tools-content">
+              <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
+            </div>
+          </details>
         </section><section class="activity-overview" id="activity-overview" aria-label="Posting activity timeline" hidden>
-          <h3>Posting activity by month</h3>
-          <div class="activity-list" id="activity-list"></div>
+          <details class="advanced-tools" data-persisted-accordion="activity" open>
+            <summary id="activity-heading">Posting activity by month</summary>
+            <div class="advanced-tools-content">
+              <div class="activity-list" id="activity-list"></div>
+            </div>
+          </details>
         </section></aside></div>  </main>
   <footer>
     <p>Archive records are maintained independently. Post descriptions and publication dates are shown only when recorded by the archive maintainer. Facebook is a trademark of Meta Platforms, Inc.</p>
