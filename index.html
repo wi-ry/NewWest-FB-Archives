@@ -7,6 +7,18 @@
   <meta name="description" content="An independent archive of selected public Facebook posts.">
   <link rel="icon" type="image/svg+xml" href="./assets/post-icon.svg">
   <title>New West Facebook Post Archive</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.css">
+  <script>
+    (() => {
+      try {
+        const saved = localStorage.getItem("nwfba-theme");
+        const dark = saved === "dark" || (saved !== "light" && saved === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        document.documentElement.dataset.theme = dark ? "dark" : "light";
+      } catch {
+        document.documentElement.dataset.theme = "light";
+      }
+    })();
+  </script>
   <style>
     :root{color-scheme:light;--ink:#172033;--muted:#667085;--line:#e5e7eb;--paper:#f5f6f8;--card:#fff;--accent:#2457a7;--accent-soft:#eaf1fc;--warning:#8a4b12;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
     *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);line-height:1.5}
@@ -20,26 +32,44 @@
     h1{font-family:Georgia,"Times New Roman",serif;font-size:clamp(2rem,5vw,3.25rem);line-height:1.05;font-weight:500;margin:8px 0}
     .tagline{color:#dbe5f5;margin:0;max-width:650px}
     main{max-width:1440px;margin:28px auto;padding:0 24px 56px}
-    .archive-controls{background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
-    .floating-toolbar{position:fixed;z-index:1000;top:0;left:0;width:100%;padding:0 18px 13px;background:#172554;color:#fff;border:0;border-bottom:4px solid #d7a94b;border-radius:0 0 10px 10px;box-shadow:0 8px 24px #17203330;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:opacity .22s ease,transform .28s ease,visibility .22s}
+    .floating-toolbar{position:fixed;z-index:1000;top:0;left:0;width:100%;padding:0;background:rgba(23,37,84,.75);color:#fff;border:0;border-bottom:4px solid rgba(215,169,75,.75);border-radius:0;box-shadow:0 8px 24px #17203330;opacity:0;visibility:hidden;pointer-events:none;transform:translateY(-14px);transition:opacity .22s ease,transform .28s ease,visibility .22s}
     .floating-toolbar.is-visible{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0)}
-    .floating-toolbar-row{display:flex;align-items:center;gap:12px;max-width:1040px;height:42px;min-height:42px;margin:13px auto 0}
-    .floating-source-filter{display:flex;align-items:center;align-self:center;flex:1;flex-wrap:nowrap;min-width:0;width:0;height:42px;min-height:42px;margin:0;padding:0;border:0;gap:7px;overflow-x:auto;scrollbar-width:none}
-    .floating-source-filter label{align-self:center}
-    .floating-search-panel{align-self:center;height:42px;align-items:center}
-    .floating-search-button{align-self:center;margin:0}
-    .floating-source-filter label{display:inline-flex;align-items:center;justify-content:center;flex:none;height:42px;min-height:42px;padding:0 11px;line-height:1;white-space:nowrap;font-size:.82rem;background:transparent;border-color:#aab9d2;color:#fff}
+    .floating-toolbar-row{display:flex;align-items:center;justify-content:flex-start;gap:12px;width:100%;max-width:1440px;height:66px;min-height:66px;margin:0 auto;padding:0 24px;box-sizing:border-box;overflow-x:auto;scrollbar-width:none}
+    .floating-search-panel{display:flex;flex:0 1 360px;align-items:center;align-self:center;gap:6px;width:360px;max-width:360px;height:42px;min-height:42px;min-width:220px;margin:0;padding:0}
+    .floating-search-panel .search{display:block;flex:1;align-self:center;min-width:0;width:100%;height:42px;min-height:42px;margin:0;padding:8px 11px;border-color:#aab9d2;box-sizing:border-box}
+    .floating-search-button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;cursor:pointer}
+    .floating-search-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+    .floating-search-button:hover{background:#e5bd69}
+    .floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+    .floating-source-filter{display:flex;align-items:center;align-content:center;align-self:center;justify-content:flex-start;flex:0 0 auto;flex-wrap:nowrap;min-width:0;width:auto;height:42px;min-height:42px;margin:0;padding:0;border:0;gap:7px;overflow:visible;box-sizing:border-box}
+    .floating-source-filter label{display:inline-flex;align-items:center;justify-content:center;align-self:center;flex:none;height:42px;min-height:42px;margin:0;padding:0 11px;line-height:1;white-space:nowrap;font-size:.82rem;background:transparent;border-color:#aab9d2;color:#fff;box-sizing:border-box}
     .floating-source-filter label:has(input:checked){background:#d7a94b;border-color:#d7a94b;color:#172554}
     .floating-source-filter label:has(input:focus-visible){outline-color:#fff}
     .floating-source-filter legend{display:none}
-    .floating-search-button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;cursor:pointer}.floating-search-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-    .floating-search-button:hover{background:#e5bd69}.floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-    .floating-search-panel{display:flex;flex:0 1 280px;min-width:0;margin:0;animation:search-reveal .18s ease-out}
-    .floating-search-panel[hidden]{display:none}
-    .floating-search-panel .search{display:block;width:100%;height:42px;min-height:42px;margin:0;padding:8px 11px;border-color:#aab9d2}
-    @keyframes search-reveal{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
-    @media(max-width:720px){.floating-toolbar{padding:0 10px 13px}.floating-toolbar-row{height:38px;min-height:38px;margin-top:13px;align-items:center;gap:7px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-source-filter{height:38px;min-height:38px}.floating-source-filter label{height:38px;min-height:38px;padding:0 9px}.floating-toolbar-row{height:38px;min-height:38px}.floating-search-panel{height:38px}.floating-search-button{width:38px;height:38px}.floating-search-panel{flex-basis:clamp(120px,34vw,220px)}.floating-search-panel .search{height:38px;min-height:38px;padding:7px 8px;font-size:.9rem}}
+    @media(max-width:720px){.floating-toolbar-row{height:58px;min-height:58px;gap:8px;padding:0 12px}.floating-search-panel{flex-basis:clamp(170px,38vw,260px);width:clamp(170px,38vw,260px);min-width:170px;height:38px;min-height:38px}.floating-search-panel .search{height:38px;min-height:38px;padding:7px 8px;font-size:.9rem}.floating-search-button{width:38px;height:38px}.floating-source-filter{height:38px;min-height:38px;gap:6px}.floating-source-filter label{height:38px;min-height:38px;padding:0 9px;font-size:.76rem}}
     @media(prefers-reduced-motion:reduce){.floating-toolbar{transition:none}}
+    .archive-search-panel,.archive-filter-panel,.source-filter-section{min-width:0;background:#eef0f4;border:1px solid var(--line);border-radius:12px;padding:16px;align-self:start}
+    .archive-main-column,.archive-sidebar-column{min-width:0;display:grid;align-content:start;gap:16px}
+    .archive-main-column{gap:8px}
+    .archive-search-panel,.archive-filter-panel{margin:0}
+    .archive-search-panel-heading,.archive-sidebar-column .advanced-tools summary,.archive-sidebar-column > .export-overview h3,.archive-sidebar-column > .coverage-overview h3,.archive-sidebar-column > .activity-overview h3{font-family:inherit;font-size:1rem;font-weight:700;line-height:1.3;letter-spacing:normal;color:var(--ink)}
+    .archive-search-panel-heading{margin:0 0 12px}
+    .archive-filter-panel .source-filter,.source-filter-section .source-filter{margin:0}
+    .archive-search-panel .primary-search-row{margin-top:0}
+    .archive-filter-panel .advanced-tools{margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
+    .source-filter-section .advanced-tools{margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
+    .source-filter-section .advanced-tools summary{padding:0 0 12px}
+    .source-filter-section .advanced-tools-content{padding:0;border:0}
+    .archive-filter-panel .advanced-tools summary{padding:0 0 12px}
+    .archive-filter-panel .advanced-tools-content{padding:0;border:0}
+    .export-overview .advanced-tools,.coverage-overview .advanced-tools{margin:0;border:0;border-radius:0;background:transparent;overflow:visible}
+    .export-overview .advanced-tools summary,.coverage-overview .advanced-tools summary{padding:0 0 12px}
+    .export-overview .advanced-tools-content,.coverage-overview .advanced-tools-content{padding:0;border:0}
+    .archive-filter-panel .date-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .archive-filter-panel .toolbar{grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0 0}
+    @media(max-width:820px){.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:14px}}
+    @media(max-width:720px){.source-filter{gap:8px}.archive-search-panel .search-options{margin-bottom:0}.archive-filter-panel .date-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
     .advanced-tools summary::-webkit-details-marker{display:none}
@@ -57,32 +87,68 @@
     .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
     .archive-layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(280px,1fr);gap:20px;align-items:start}
     .posts-column{min-width:0}
-    .stats-sidebar{min-width:0;display:grid;gap:16px;position:sticky;top:16px}
-    .stats-sidebar .coverage-overview,.stats-sidebar .activity-overview{margin:0}
-    .stats-sidebar .coverage-grid{grid-template-columns:1fr}
-    .stats-sidebar .activity-row{grid-template-columns:82px minmax(0,1fr) 34px;gap:7px}
+    .archive-sidebar-column{min-width:0;display:grid;gap:16px;align-content:start}
+    .archive-sidebar-column .coverage-overview,.archive-sidebar-column #activity-overview{margin:0}
+    .archive-sidebar-column .coverage-grid{grid-template-columns:1fr}
+    .archive-sidebar-column .activity-row{grid-template-columns:82px minmax(0,1fr) 34px;gap:7px}
 
     .source-filter{display:flex;flex-wrap:wrap;gap:8px;border:0;padding:0;margin:0 0 14px}
     .source-filter legend{font-weight:700;width:100%;margin:0 0 3px;padding:0}
     .source-filter label{display:inline-flex;align-items:center;gap:7px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;padding:7px 13px;font-size:.88rem;font-weight:600;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
     .source-filter label:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
     .source-filter label:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
+    .archive-search-panel .exact-phrase-toggle{display:inline-flex;align-items:center;justify-content:center;gap:7px;width:max-content;max-width:100%;height:46px;min-height:46px;margin:0;padding:7px 13px;border:1px solid #cbd2dc;border-radius:999px;background:#fff;color:#344054;font-size:.88rem;font-weight:600;line-height:1;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+    .archive-search-panel .exact-phrase-toggle:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+    .archive-search-panel .exact-phrase-toggle:has(input:focus-visible){outline:3px solid #8bb7ff;outline-offset:2px}
+    .archive-search-panel .exact-phrase-toggle input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+    .archive-search-panel .exact-phrase-toggle:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
+    :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle{background:var(--card);border-color:#4b5565;color:var(--ink)}
+    :root[data-theme="dark"] .archive-search-panel .exact-phrase-toggle:has(input:checked){background:var(--accent);border-color:var(--accent);color:#fff}
+
     .source-filter input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
-    /* Keep the floating copy independent of the original filter styles below. */
-    .floating-toolbar .floating-source-filter{margin:0;flex-wrap:nowrap}
-    @media(max-width:720px){.floating-toolbar .floating-source-filter label{padding:0 9px;font-size:.76rem}}
     @media(max-width:720px){.toolbar{flex-wrap:wrap}.toolbar .search{flex:1 1 100%;min-width:0}}
     .source-filter label:has(input:checked)::before{content:"✓";font-size:.82rem;line-height:1}
     .toolbar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:center;margin:12px 0 10px}.toolbar .sort{width:100%;min-width:0}
-    .filter-section-label{font-size:.88rem;font-weight:700;color:#344054;margin:0 0 7px}.sort-section-label{margin-top:14px}.date-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+    .filter-section-label{font-size:.88rem;font-weight:700;color:var(--ink);margin:0 0 7px}.sort-section-label{margin-top:14px}#activity-overview{padding-top:14px}.date-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
     .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
     .search{flex:1;min-width:0;border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff}
     .sort{border:1px solid #d0d5dd;border-radius:9px;padding:10px 8px;background:#fff;color:var(--ink)}
     .export-button{border:1px solid #d0d5dd;border-radius:9px;padding:10px 11px;background:#fff;color:var(--ink);font-size:.84rem;font-weight:600;cursor:pointer;white-space:nowrap;transition:background .15s,border-color .15s,color .15s}
     .export-button:hover{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+    .export-button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+    .export-button-icon{width:16px;height:16px;flex:0 0 16px;display:block}
     .export-button:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
     .export-button:active{background:#dce8fa}
     .date-filter{width:100%;min-width:0;min-height:44px;border:1px solid #d0d5dd;border-radius:9px;padding:9px 10px;background:#fff;color:var(--ink)}
+    .date-filter{color-scheme:light;accent-color:var(--accent);cursor:pointer;transition:border-color .15s,box-shadow .15s}
+    .date-filter:hover{border-color:var(--accent)}
+    .date-filter:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+    :root[data-theme="dark"] .date-filter{color-scheme:dark;accent-color:var(--accent)}
+    /* Flatpickr calendar theme follows the archive's navy, blue and gold palette. */
+    .flatpickr-calendar{max-width:calc(100vw - 24px);background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #17203330;color:var(--ink);font-family:inherit;overflow:hidden}
+    .flatpickr-calendar.arrowTop:before,.flatpickr-calendar.arrowTop:after{border-bottom-color:#172554}
+    .flatpickr-calendar.arrowBottom:before,.flatpickr-calendar.arrowBottom:after{border-top-color:#172554}
+    .flatpickr-months,.flatpickr-months .flatpickr-month,.flatpickr-weekdays,.flatpickr-weekdaycontainer{background:#172554;color:#fff;fill:#fff}
+    .flatpickr-months{padding:4px 4px 0}
+    .flatpickr-current-month{color:#fff;font-family:inherit;font-weight:700}
+    .flatpickr-current-month .flatpickr-monthDropdown-months,.flatpickr-current-month input.cur-year{color:#fff;font-family:inherit;font-weight:700}
+    .flatpickr-current-month .flatpickr-monthDropdown-months:hover{background:#233766}
+    .flatpickr-weekday{color:#dbe5f5;font-weight:650}
+    .flatpickr-prev-month,.flatpickr-next-month{fill:#d7a94b;color:#d7a94b}
+    .flatpickr-prev-month:hover svg,.flatpickr-next-month:hover svg{fill:#fff}
+    .flatpickr-day{color:var(--ink);border-radius:7px}
+    .flatpickr-day:hover,.flatpickr-day:focus{background:var(--accent-soft);border-color:var(--accent-soft)}
+    .flatpickr-day.today{border-color:#d7a94b}
+    .flatpickr-day.selected,.flatpickr-day.startRange,.flatpickr-day.endRange,.flatpickr-day.selected.inRange,.flatpickr-day.startRange.inRange,.flatpickr-day.endRange.inRange{background:#2457a7;border-color:#2457a7;color:#fff}
+    .flatpickr-day.disabled,.flatpickr-day.disabled:hover{color:var(--muted);opacity:.4}
+    .flatpickr-calendar .flatpickr-time{border-top:1px solid var(--line)}
+    :root[data-theme="dark"] .flatpickr-calendar{background:var(--card);border-color:var(--line);box-shadow:0 12px 32px #0008}
+    :root[data-theme="dark"] .flatpickr-calendar.arrowTop:before,:root[data-theme="dark"] .flatpickr-calendar.arrowTop:after{border-bottom-color:#172554}
+    :root[data-theme="dark"] .flatpickr-calendar.arrowBottom:before,:root[data-theme="dark"] .flatpickr-calendar.arrowBottom:after{border-top-color:#172554}
+    :root[data-theme="dark"] .flatpickr-day{color:var(--ink)}
+    :root[data-theme="dark"] .flatpickr-day:hover,:root[data-theme="dark"] .flatpickr-day:focus{background:#263b59;border-color:#263b59}
+    :root[data-theme="dark"] .flatpickr-day.selected,:root[data-theme="dark"] .flatpickr-day.startRange,:root[data-theme="dark"] .flatpickr-day.endRange,:root[data-theme="dark"] .flatpickr-day.selected.inRange,:root[data-theme="dark"] .flatpickr-day.startRange.inRange,:root[data-theme="dark"] .flatpickr-day.endRange.inRange{background:#315b91;border-color:#4779b7;color:#fff}
+    :root[data-theme="dark"] .flatpickr-day.disabled,:root[data-theme="dark"] .flatpickr-day.disabled:hover{color:var(--muted)}
     .pagination{display:flex;justify-content:center;align-items:center;gap:12px;padding:8px 0}
     .pagination[hidden]{display:none}
     .pagination-button{border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);padding:7px 10px;cursor:pointer}
@@ -92,7 +158,8 @@
     .export-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
     .export-overview h3{font-size:1rem;margin:0 0 10px}
     .export-actions{display:flex;flex-wrap:wrap;gap:8px}
-    .activity-overview{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 18px}
+    .activity-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px}
+    :root[data-theme="dark"] .activity-card{background:var(--card);border-color:var(--line)}
     .activity-overview h3{font-size:1rem;margin:0 0 10px}.activity-list{display:grid;gap:7px}.activity-row{display:grid;grid-template-columns:110px minmax(0,1fr) 42px;gap:10px;align-items:center;font-size:.8rem}.activity-track{height:10px;background:#edf0f4;border-radius:99px;overflow:hidden}.activity-bar{height:100%;background:#2457a7;border-radius:99px}.activity-count{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}.activity-empty{color:var(--muted);font-size:.85rem;margin:0}
     .archives{max-width:none;margin:0}
     .feed{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
@@ -113,15 +180,113 @@
     .embed-label{font-size:.84rem;color:#475467}.embed-button{border:0;border-radius:7px;background:var(--accent);color:white;padding:8px 11px;font-size:.82rem;font-weight:650;cursor:pointer;white-space:nowrap}
     .embed-button:hover{background:#183f7d}.embed-button:focus-visible,.search:focus-visible,.sort:focus-visible,.date-filter:focus-visible,.pagination-button:focus-visible,a:focus-visible{outline:3px solid #8bb7ff;outline-offset:2px}
     .embed-frame{max-width:100%;overflow:hidden}.embed-frame iframe{width:100%!important;max-width:100%}
-    .post-footer{border-top:1px solid var(--line);padding-top:12px;margin-top:14px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .post-footer{border-top:1px solid var(--line);padding-top:8px;margin-top:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+    .post-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:9px;min-width:0}
+    .post-footer-link{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
     .post-footer a{font-size:.84rem;font-weight:650;text-decoration:none}.post-footer a:hover{text-decoration:underline}
-    .source-note{font-size:.73rem;color:var(--muted)}
+    .post-footer-separator{color:var(--muted);font-size:.82rem}
+    .copy-link-button{display:inline-grid;place-items:center;width:24px;height:24px;padding:3px;border:0;border-radius:5px;background:transparent;color:var(--muted);cursor:pointer}
+    .copy-link-button:hover{background:var(--accent-soft);color:var(--accent)}
+    .copy-link-button:focus-visible{outline:2px solid #8bb7ff;outline-offset:2px}
+    .copy-link-button svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .source-note{font-size:.73rem;color:var(--muted);white-space:nowrap}
+    :root[data-theme="dark"] .copy-link-button{color:var(--muted)}
+    :root[data-theme="dark"] .copy-link-button:hover{background:var(--accent-soft);color:var(--accent)}
     .notice{background:#fff8eb;border:1px solid #f3d6a2;color:var(--warning);padding:13px 15px;border-radius:9px;font-size:.86rem;margin:0 0 18px}
     .state{background:#fff;border:1px solid var(--line);border-radius:10px;padding:24px;color:var(--muted);text-align:center;grid-column:1/-1}
     footer{max-width:1440px;margin:auto;padding:0 24px 30px;color:var(--muted);font-size:.78rem}
-    @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.stats-sidebar{position:static}}
-    @media(max-width:720px){.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-controls{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
+    @media(max-width:900px){.archive-layout{grid-template-columns:1fr}.archive-main-column,.archive-sidebar-column{grid-template-columns:minmax(0,1fr);position:static}}
+    @media(max-width:720px){.post{padding:15px 15px 10px}.post-footer{align-items:flex-start;flex-wrap:wrap}.source-note{width:100%}.header-inner{padding:23px 18px}.site-header{border-bottom-width:3px}main{padding:0 14px 40px;margin-top:21px}.intro{display:block}.archive-search-panel,.archive-filter-panel,.source-filter-section{padding:12px}.source-filter{gap:10px 14px}.toolbar{align-items:stretch}.date-filter,.toolbar .sort{font-size:16px}.feed{grid-template-columns:1fr}.post{padding:15px}footer{padding:0 14px 24px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+    :root[data-theme="dark"]{color-scheme:dark;--ink:#e6eaf2;--muted:#a3adbd;--line:#354052;--paper:#111722;--card:#1a2331;--accent:#8db8ff;--accent-soft:#263b59;--warning:#f2c078}
+    :root[data-theme="dark"] body{background:var(--paper);color:var(--ink)}
+    :root[data-theme="dark"] .archive-search-panel,:root[data-theme="dark"] .archive-filter-panel,:root[data-theme="dark"] .source-filter-section,:root[data-theme="dark"] .advanced-tools,:root[data-theme="dark"] .advanced-tools summary,:root[data-theme="dark"] .coverage-overview,:root[data-theme="dark"] .export-overview,:root[data-theme="dark"] .activity-overview,:root[data-theme="dark"] .state{background:var(--card);color:var(--ink);border-color:var(--line)}
+    :root[data-theme="dark"] .archive-filter-panel,:root[data-theme="dark"] .advanced-tools-content,:root[data-theme="dark"] .comments,:root[data-theme="dark"] .post-footer{border-color:var(--line)}
+    :root[data-theme="dark"] .search,:root[data-theme="dark"] .sort,:root[data-theme="dark"] .date-filter,:root[data-theme="dark"] .exact-phrase-toggle,:root[data-theme="dark"] .pagination-button{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .exact-phrase-toggle{color:var(--ink)}
+    :root[data-theme="dark"] .exact-phrase-toggle:has(input:checked){background:var(--accent-soft);border-color:var(--accent)}
+    :root[data-theme="dark"] .source-filter label{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .source-filter label:has(input:checked){background:#315b91;border-color:#4779b7;color:#fff}
+    :root[data-theme="dark"] .filter-section-label,:root[data-theme="dark"] .embed-label{color:var(--muted)}
+    :root[data-theme="dark"] .archive-filter-panel{border-color:var(--line)}
+    :root[data-theme="dark"] .comment{background:#202b3b;color:var(--ink)}
+    :root[data-theme="dark"] .embed-shell{background:#172131;border-color:var(--line)}
+    :root[data-theme="dark"] .notice{background:#3a2c19;border-color:#70532b;color:#f2c078}
+    :root[data-theme="dark"] .activity-track{background:#303b4c}
+    :root[data-theme="dark"] .activity-bar{background:#78aaf0}
+    :root[data-theme="dark"] .avatar{background:#263b59}
+    :root[data-theme="dark"] .search-highlight{background:#705b20;color:#fff2c2}
+    :root[data-theme="dark"] .export-button{background:#202b3b;color:var(--ink);border-color:#465368}
+    :root[data-theme="dark"] .export-button:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+    .header-inner{position:relative}
+    .theme-controls{position:absolute;right:24px;top:24px;display:flex;align-items:center;gap:10px}
+    .theme-toggle{display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #8fa5c7;border-radius:50%;background:#233766;color:#fff;cursor:pointer}
+    .theme-toggle:hover{background:#304b82}
+    .theme-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+    .theme-toggle:focus-visible{outline:3px solid #fff;outline-offset:3px}
+    .pagination{flex-wrap:wrap}
+    .page-size-control{display:inline-flex;align-items:center;gap:7px;font-size:.82rem;color:var(--muted);white-space:nowrap}
+    .page-size-select{min-height:34px;padding:5px 8px;border:1px solid #d0d5dd;border-radius:7px;background:#fff;color:var(--ink);font:inherit}
+    :root[data-theme="dark"] .page-size-select{background:#202b3b;color:var(--ink);border-color:#465368}
+    @media(max-width:720px){.theme-controls{top:18px;right:18px}.theme-toggle{width:36px;height:36px}.header-inner{padding-right:18px}.eyebrow{padding-right:145px}.pagination{gap:8px}.page-size-control{width:100%;justify-content:center;order:-1}}
+
+
+    /* Keep the floating search control and source pills on the same measured centre line.
+       These selectors intentionally outrank the generic .source-filter label rules below. */
+    .floating-toolbar .floating-toolbar-row{display:flex;align-items:center;justify-content:flex-start;gap:12px}
+    .floating-toolbar .floating-search-panel{display:flex;flex:0 0 360px;align-items:center;align-self:center;gap:6px;height:42px;min-height:42px;margin:0;padding:0}
+    .floating-toolbar .floating-search-panel>.search{display:block;flex:1 1 auto;align-self:center;width:auto;min-width:0;height:42px;min-height:42px;margin:0;padding:8px 11px;box-sizing:border-box}
+    .floating-toolbar .floating-search-button{display:grid;flex:0 0 42px;place-items:center;align-self:center;width:42px;height:42px;min-height:42px;margin:0;padding:0;box-sizing:border-box}
+    .floating-toolbar .floating-source-filter{display:flex;flex:0 0 auto;align-items:center;align-self:center;align-content:center;flex-wrap:nowrap;gap:7px;width:max-content;min-width:0;height:42px;min-height:42px;margin:0;padding:0;border:0;box-sizing:border-box;line-height:1}
+    .floating-toolbar .floating-source-filter>label{display:inline-flex;flex:0 0 auto;align-items:center;justify-content:center;align-self:center;height:42px;min-height:42px;margin:0;padding:0 11px;border-width:1px;box-sizing:border-box;line-height:1;vertical-align:middle}
+    /* Collapsed cards have only the wrapper's equal top/bottom padding.
+       Expanded cards get their heading/content gap as a margin, not extra summary padding. */
+    .source-filter-section .advanced-tools>summary,
+    .archive-filter-panel .advanced-tools>summary,
+    .export-overview .advanced-tools>summary,
+    .coverage-overview .advanced-tools>summary,
+    .activity-overview .advanced-tools>summary{padding:0}
+    .source-filter-section .advanced-tools[open]>summary,
+    .archive-filter-panel .advanced-tools[open]>summary,
+    .export-overview .advanced-tools[open]>summary,
+    .coverage-overview .advanced-tools[open]>summary,
+    .activity-overview .advanced-tools[open]>summary{margin-bottom:12px}
+    @media(max-width:720px){
+      .floating-toolbar .floating-search-panel{flex-basis:clamp(170px,38vw,260px);width:clamp(170px,38vw,260px);min-width:170px;height:38px;min-height:38px}
+      .floating-toolbar .floating-search-panel>.search{height:38px;min-height:38px;padding:7px 8px}
+      .floating-toolbar .floating-search-button{flex-basis:38px;width:38px;height:38px;min-height:38px}
+      .floating-toolbar .floating-source-filter{height:38px;min-height:38px;gap:6px}
+      .floating-toolbar .floating-source-filter>label{height:38px;min-height:38px;padding:0 9px;font-size:.76rem}
+    }
+
+    /* Give archived comments a quiet pull-quote treatment without changing related-post cards. */
+    .comments:not(.related-posts) .comment{
+      position:relative;
+      padding:19px 30px 20px;
+      background:#f4f6fa;
+      border:1px solid #e3e8f0;
+      border-left:3px solid #9aacc8;
+      border-radius:9px;
+    }
+    .comments:not(.related-posts) .comment::before,
+    .comments:not(.related-posts) .comment::after{
+      position:absolute;
+      color:#9aacc8;
+      font-family:Georgia,"Times New Roman",serif;
+      font-size:1.65rem;
+      font-weight:700;
+      line-height:1;
+      pointer-events:none;
+    }
+    .comments:not(.related-posts) .comment::before{content:"“";top:4px;left:9px}
+    .comments:not(.related-posts) .comment::after{content:"”";right:9px;bottom:3px}
+    :root[data-theme="dark"] .comments:not(.related-posts) .comment{
+      background:#202b3b;
+      border-color:#34445b;
+      border-left-color:#7189ad;
+    }
+    :root[data-theme="dark"] .comments:not(.related-posts) .comment::before,
+    :root[data-theme="dark"] .comments:not(.related-posts) .comment::after{color:#8298b8}
   </style>
 </head>
 <body>
@@ -130,10 +295,18 @@
       <div class="eyebrow">Independent public-post index</div>
       <h1><a href="./" aria-label="New West Facebook Post Archive home">New West Facebook Post Archive</a></h1>
       <p class="tagline">A browsable archive of selected public Facebook posts.</p>
+      <div class="theme-controls">
+        <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch to dark theme"></button>
+      </div>
     </div>
   </header>
   <div class="floating-toolbar" id="floating-toolbar" aria-label="Quick archive filters" aria-hidden="true">
     <div class="floating-toolbar-row">
+      <div class="floating-search-panel">
+        <label class="sr-only" for="floating-search">Search posts from selected sources</label>
+        <input class="search" id="floating-search" type="search" placeholder="Search archived posts…" autocomplete="off">
+        <button class="floating-search-button" id="focus-floating-search" type="button" aria-label="Focus search" title="Search"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
+      </div>
       <fieldset class="source-filter floating-source-filter" aria-label="Show posts from">
         <legend>Show posts from</legend>
         <label><input type="checkbox" data-floating-source="nwp" checked> NWP</label>
@@ -141,90 +314,123 @@
         <label><input type="checkbox" data-floating-source="city" checked> City</label>
         <label><input type="checkbox" data-floating-source="community" checked> Community First</label>
       </fieldset>
-      <div class="floating-search-panel" id="floating-search-panel" hidden>
-      <label class="sr-only" for="floating-search">Search posts from selected sources</label>
-      <input class="search" id="floating-search" type="search" placeholder="Search…" autocomplete="off">
     </div>
-      <button class="floating-search-button" id="toggle-floating-search" type="button" aria-label="Open search" title="Search" aria-expanded="false" aria-controls="floating-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
-    </div>
-    
   </div>
   <main>
-    <section class="archive-controls" aria-label="Filter archived posts">
-      <fieldset class="source-filter">
-        <legend>Show posts from</legend>
-        <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
-        <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
-        <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
-        <label><input type="checkbox" name="source" value="community" checked> Community First</label>
-      </fieldset>
-      <div class="primary-search-row">
-        <label class="sr-only" for="search">Search posts from selected sources</label>
-        <input class="search" id="search" type="search" placeholder="Search selected sources…" autocomplete="off">
-      </div>
-      <details class="advanced-tools">
-        <summary>Filters and Sort</summary>
-        <div class="advanced-tools-content">
-          <div class="filter-section-label">Filters</div>
-          <div class="date-filters">
-            <label class="sr-only" for="year-filter">Filter posts by year</label>
-            <select class="date-filter" id="year-filter"><option value="">All years</option></select>
-            <label class="sr-only" for="month-filter">Filter posts by month</label>
-            <select class="date-filter" id="month-filter">
-              <option value="">All months</option><option value="01">January</option><option value="02">February</option>
-              <option value="03">March</option><option value="04">April</option><option value="05">May</option>
-              <option value="06">June</option><option value="07">July</option><option value="08">August</option>
-              <option value="09">September</option><option value="10">October</option><option value="11">November</option>
-              <option value="12">December</option>
+    <div class="archive-layout"><div class="archive-main-column">        <section class="archive-search-panel" aria-labelledby="search-posts-heading">
+          <h2 class="archive-search-panel-heading" id="search-posts-heading">Search posts</h2>
+
+          <div class="primary-search-row">
+            <label class="sr-only" for="search">Search archived posts</label>
+            <input class="search" id="search" type="search" placeholder="Search archived posts…" autocomplete="off">
+          </div>
+          <div class="search-options">
+            <label class="sr-only" for="search-in">Search fields</label>
+            <select class="sort" id="search-in" aria-label="Search fields">
+              <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
             </select>
-            <label class="sr-only" for="start-date">Published on or after</label>
-            <input class="date-filter" id="start-date" type="date" aria-label="Published on or after">
-            <label class="sr-only" for="end-date">Published on or before</label>
-            <input class="date-filter" id="end-date" type="date" aria-label="Published on or before">
+            <label class="exact-phrase-toggle" for="exact-phrase"><input id="exact-phrase" type="checkbox"><span>Match exact phrase</span></label>
           </div>
-          <div class="filter-section-label sort-section-label">Sort</div>
-          <div class="toolbar">
-            <label class="sr-only" for="sort">Sort posts</label>
-            <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
-            <label class="sr-only" for="group-by">Group results</label>
-            <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
-          </div>
-        </div>
-      </details>
-    </section>
-    <div class="archive-layout">
-      <div class="posts-column">
+        </section><div class="posts-column">
+        <nav class="pagination pagination-top" id="pagination-top" aria-label="Post pagination above posts" hidden></nav>
         <section class="feed" id="feed" aria-label="Combined archived Facebook posts">
           <div class="state">Loading the post archives…</div>
         </section>
         <nav class="pagination" id="pagination" aria-label="Post pagination" hidden></nav>
-      </div>
-      <aside class="stats-sidebar" aria-label="Archive statistics">
-        <section class="export-overview" aria-label="Export filtered posts">
-          <h3>Export</h3>
-          <div class="export-actions">
-            <button class="export-button" id="export-csv" type="button">Export CSV</button>
-            <button class="export-button" id="export-json" type="button">Export JSON</button>
-          </div>
-        </section>
-        <section class="coverage-overview" aria-label="Archive coverage">
-          <h3>Archive coverage</h3>
-          <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
-        </section>
-        <section class="activity-overview" id="activity-overview" aria-label="Posting activity timeline" hidden>
-          <h3>Posting activity by month</h3>
-          <div class="activity-list" id="activity-list"></div>
-        </section>
-      </aside>
-    </div>
-  </main>
+      </div></div><aside class="archive-sidebar-column" aria-label="Archive filters and information"><section class="source-filter-section" aria-label="Choose archive sources"><details class="advanced-tools source-accordion" data-persisted-accordion="sources" open><summary id="show-posts-heading">Show posts from</summary><div class="advanced-tools-content">          <fieldset class="source-filter">
+            <legend class="sr-only">Choose post sources</legend>
+            <label><input type="checkbox" name="source" value="nwp" checked> NWP</label>
+            <label><input type="checkbox" name="source" value="profile" checked> Mayor of New Westminster</label>
+            <label><input type="checkbox" name="source" value="city" checked> City of New Westminster</label>
+            <label><input type="checkbox" name="source" value="community" checked> Community First</label>
+          </fieldset></div></details></section>        <section class="archive-filter-panel" aria-labelledby="filters-sort-heading">
+          <details class="advanced-tools" data-persisted-accordion="filters" open>
+            <summary id="filters-sort-heading">Filters and Sort</summary>
+            <div class="advanced-tools-content">
+              <div class="filter-section-label">Filters</div>
+              <div class="date-filters">
+                <label class="sr-only" for="year-filter">Filter posts by year</label>
+                <select class="date-filter" id="year-filter"><option value="">All years</option></select>
+                <label class="sr-only" for="month-filter">Filter posts by month</label>
+                <select class="date-filter" id="month-filter">
+                  <option value="">All months</option><option value="01">January</option><option value="02">February</option>
+                  <option value="03">March</option><option value="04">April</option><option value="05">May</option>
+                  <option value="06">June</option><option value="07">July</option><option value="08">August</option>
+                  <option value="09">September</option><option value="10">October</option><option value="11">November</option>
+                  <option value="12">December</option>
+                </select>
+                <label class="sr-only" for="start-date">Published on or after</label>
+                <input class="date-filter" id="start-date" type="text" placeholder="Choose start date" aria-label="Published on or after" autocomplete="off">
+                <label class="sr-only" for="end-date">Published on or before</label>
+                <input class="date-filter" id="end-date" type="text" placeholder="Choose end date" aria-label="Published on or before" autocomplete="off">
+              </div>
+              <div class="filter-section-label sort-section-label">Sort</div>
+              <div class="toolbar">
+                <label class="sr-only" for="sort">Sort posts</label>
+                <select class="sort" id="sort"><option value="newest">Newest</option><option value="oldest">Oldest</option></select>
+                <label class="sr-only" for="group-by">Group results</label>
+                <select class="sort" id="group-by" aria-label="Group results"><option value="date">Chronological</option><option value="source">Group by source</option></select>
+              </div>
+            </div>
+          </details>
+        </section><section class="export-overview" aria-label="Export filtered posts">
+          <details class="advanced-tools" data-persisted-accordion="export" open>
+            <summary id="export-heading">Export</summary>
+            <div class="advanced-tools-content">
+              <div class="export-actions">
+                <button class="export-button" id="export-csv" type="button"><svg class="export-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4z"/><path d="M4 10h16M10 4v16M15 4v16M4 15h16"/></svg><span>Export CSV</span></button>
+                <button class="export-button" id="export-json" type="button"><svg class="export-button-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4c-2 0-2 2-2 4v1c0 2-1 3-2 3 1 0 2 1 2 3v1c0 2 0 4 2 4M16 4c2 0 2 2 2 4v1c0 2 1 3 2 3-1 0-2 1-2 3v1c0 2 0 4-2 4"/></svg><span>Export JSON</span></button>
+              </div>
+            </div>
+          </details>
+        </section><section class="coverage-overview" aria-label="Archive statistics">
+          <details class="advanced-tools" data-persisted-accordion="stats" open>
+            <summary id="stats-heading">Stats</summary>
+            <div class="advanced-tools-content">
+              <div class="filter-section-label" id="coverage-heading">Archive coverage</div>
+              <div class="coverage-grid" id="coverage-grid"><p class="coverage-state">Loading archive coverage…</p></div>
+              <div id="activity-overview" aria-label="Posting activity timeline" hidden>
+                <div class="filter-section-label" id="activity-heading">Posting activity by month</div>
+                <div class="activity-card">
+                  <div class="activity-list" id="activity-list"></div>
+                </div>
+              </div>
+            </div>
+          </details>
+        </section></aside></div>  </main>
   <footer>
     <p>Archive records are maintained independently. Post descriptions and publication dates are shown only when recorded by the archive maintainer. Facebook is a trademark of Meta Platforms, Inc.</p>
   </footer>
   <div id="fb-root"></div>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr@4.6.13/dist/flatpickr.min.js"></script>
 <script>
 (() => {
   "use strict";
+  const themeButton = document.getElementById("theme-toggle");
+  const sunIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"></path></svg>';
+  const moonIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.5 8.5 0 0 1 9.8 3.5 8.6 8.6 0 1 0 20.5 14.2Z"></path></svg>';
+  function applyTheme(isDark, persist = false) {
+    document.documentElement.dataset.theme = isDark ? "dark" : "light";
+    themeButton.innerHTML = isDark ? moonIcon : sunIcon;
+    const label = isDark ? "Switch to light theme" : "Switch to dark theme";
+    themeButton.setAttribute("aria-label", label);
+    themeButton.title = label;
+    if (persist) {
+      try { localStorage.setItem("nwfba-theme", isDark ? "dark" : "light"); } catch { /* Storage may be unavailable. */ }
+    }
+  }
+  function applySavedTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem("nwfba-theme"); } catch { /* Storage may be unavailable. */ }
+    // Migrate an older System preference to the appearance it resolved to on this device.
+    const isDark = saved === "dark" || (saved !== "light" && document.documentElement.dataset.theme === "dark");
+    applyTheme(isDark);
+  }
+  applySavedTheme();
+  themeButton.addEventListener("click", () => {
+    applyTheme(document.documentElement.dataset.theme !== "dark", true);
+  });
+
   const ARCHIVES = {
     nwp: {
       label: "NWP Page",
@@ -251,7 +457,7 @@
       avatar: "https://scontent.fyvr3-1.fna.fbcdn.net/v/t39.30808-6/905451736_1194404909917398_696517467410803657_n.avif?stp=dst-jpg_tt6&cstp=mx1081x1081&ctp=s1081x1081&_nc_cat=106&_nc_map=urlgen_bucketless&ccb=1-7&_nc_sid=6ee11a&_nc_ohc=BlEJ7ZQgrVoQ7kNvwE0h_MB&_nc_oc=AdpNAPf3t_SzpDNjKN-hFj1Luc3B6qsiHy5dyjkSuAT1mwwJ_YU8KUE_K1wIAYlp2_k&_nc_zt=23&_nc_ht=scontent.fyvr3-1.fna&_nc_gid=IeaxlgRdgvi3bTkClTL5Qg&_nc_ss=7b3a8&oh=00_AQV-BpIqr9g1c76RucQbh3c9XBcrxE50AWUSKmh_35KXwg&oe=6B27E534"
     }
   };
-  const PAGE_SIZE = 10;
+  const PAGE_SIZE_OPTIONS = [5, 10, 15, 20, 25, 50, 75, 100];
   const state = {
     archives: {
       nwp: { posts: [], error: null, loading: true },
@@ -260,6 +466,7 @@
       community: { posts: [], error: null, loading: true }
     },
     page: 1,
+    pageSize: 10,
     targetPostUrl: null,
     filteredItems: [],
     sdkPromise: null,
@@ -593,6 +800,45 @@
     }
 
     const footer = makeElement("div", "post-footer");
+    const footerLinks = makeElement("div", "post-footer-links");
+    const linkGroup = (anchor, copyValue, label) => {
+      const group = makeElement("span", "post-footer-link");
+      const copy = makeElement("button", "copy-link-button");
+      copy.type = "button";
+      copy.title = "Copy " + label;
+      copy.setAttribute("aria-label", "Copy " + label);
+      copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+      copy.addEventListener("click", async () => {
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(copyValue);
+          } else {
+            const field = makeElement("textarea");
+            field.value = copyValue;
+            field.style.position = "fixed";
+            field.style.opacity = "0";
+            document.body.append(field);
+            field.select();
+            const copied = document.execCommand("copy");
+            field.remove();
+            if (!copied) throw new Error("Clipboard copy was unavailable");
+          }
+          copy.title = "Copied!";
+          copy.setAttribute("aria-label", label + " copied");
+          copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"></path></svg>';
+          window.setTimeout(() => {
+            copy.title = "Copy " + label;
+            copy.setAttribute("aria-label", "Copy " + label);
+            copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>';
+          }, 1400);
+        } catch {
+          copy.title = "Unable to copy link";
+          copy.setAttribute("aria-label", "Unable to copy " + label);
+        }
+      });
+      group.append(anchor, copy);
+      return group;
+    };
     const link = makeElement("a", "", "Open original on Facebook ↗");
     link.href = post.url;
     link.target = "_blank";
@@ -605,7 +851,12 @@
     const permalinkParams = new URLSearchParams({ source: archiveKey, post: post.url });
     permalink.href = window.location.pathname + "?" + permalinkParams.toString() + "#post-" + encodeURIComponent(post.url);
     permalink.title = "Link directly to this archived post";
-    footer.append(link, permalink, makeElement("span", "source-note", addedText));
+    footerLinks.append(
+      linkGroup(link, post.url, "original Facebook link"),
+      makeElement("span", "post-footer-separator", "|"),
+      linkGroup(permalink, new URL(permalink.href, window.location.href).href, "archive permalink")
+    );
+    footer.append(footerLinks, makeElement("span", "source-note", addedText));
     article.append(footer);
     return article;
   }
@@ -621,6 +872,8 @@
       });
     }
     if (params.has("q")) document.getElementById("search").value = params.get("q") || "";
+    if (["all", "text", "comments", "publisher", "links"].includes(params.get("scope"))) document.getElementById("search-in").value = params.get("scope");
+    document.getElementById("exact-phrase").checked = params.get("exact") === "1";
     if (["date", "source"].includes(params.get("group"))) document.getElementById("group-by").value = params.get("group");
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("from") || "")) document.getElementById("start-date").value = params.get("from");
     if (/^\d{4}-\d{2}-\d{2}$/.test(params.get("to") || "")) document.getElementById("end-date").value = params.get("to");
@@ -634,6 +887,8 @@
     if (/^(0[1-9]|1[0-2])$/.test(params.get("month") || "")) {
       document.getElementById("month-filter").value = params.get("month");
     }
+    const pageSize = Number(params.get("limit"));
+    if (PAGE_SIZE_OPTIONS.includes(pageSize)) state.pageSize = pageSize;
     const page = Number(params.get("page"));
     if (Number.isSafeInteger(page) && page > 0) state.page = page;
   }
@@ -642,6 +897,8 @@
     const params = new URLSearchParams();
     selectedArchiveKeys().forEach(key => params.append("source", key));
     const query = document.getElementById("search").value.trim();
+    const searchScope = document.getElementById("search-in").value;
+    const exactPhrase = document.getElementById("exact-phrase").checked;
     const sort = document.getElementById("sort").value;
     const group = document.getElementById("group-by").value;
     const year = document.getElementById("year-filter").value;
@@ -649,6 +906,8 @@
     const startDate = document.getElementById("start-date").value;
     const endDate = document.getElementById("end-date").value;
     if (query) params.set("q", query);
+    if (searchScope !== "all") params.set("scope", searchScope);
+    if (exactPhrase) params.set("exact", "1");
     if (sort !== "newest") params.set("sort", sort);
     if (group !== "date") params.set("group", group);
     if (year) params.set("year", year);
@@ -656,6 +915,7 @@
     if (startDate) params.set("from", startDate);
     if (endDate) params.set("to", endDate);
     if (state.page > 1) params.set("page", String(state.page));
+    if (state.pageSize !== 10) params.set("limit", String(state.pageSize));
     if (state.targetPostUrl) params.set("post", state.targetPostUrl);
     const queryString = params.toString();
     const nextUrl = window.location.pathname + (queryString ? "?" + queryString : "") + window.location.hash;
@@ -738,12 +998,33 @@
     });
   }
 
-  function renderPagination(nav, page, pageCount, total) {
+  function renderPagination(nav, page, pageCount, total, idSuffix = "") {
     nav.replaceChildren();
-    nav.hidden = pageCount <= 1;
-    if (nav.hidden) return;
-    const firstPost = (page - 1) * PAGE_SIZE + 1;
-    const lastPost = Math.min(page * PAGE_SIZE, total);
+    nav.hidden = false;
+
+    const pageSizeLabel = makeElement("label", "page-size-control", "Posts per page");
+    pageSizeLabel.htmlFor = "page-size" + idSuffix;
+    const pageSizeSelect = makeElement("select", "page-size-select");
+    pageSizeSelect.id = "page-size" + idSuffix;
+    pageSizeSelect.setAttribute("aria-label", "Posts per page");
+    PAGE_SIZE_OPTIONS.forEach(size => {
+      const option = makeElement("option", "", String(size));
+      option.value = String(size);
+      option.selected = size === state.pageSize;
+      pageSizeSelect.append(option);
+    });
+    pageSizeSelect.addEventListener("change", () => {
+      state.pageSize = Number(pageSizeSelect.value);
+      state.page = 1;
+      syncFiltersToUrl();
+      renderCombined();
+    });
+    pageSizeLabel.append(pageSizeSelect);
+    nav.append(pageSizeLabel);
+
+    if (pageCount <= 1) return;
+    const firstPost = (page - 1) * state.pageSize + 1;
+    const lastPost = Math.min(page * state.pageSize, total);
     const previous = makeElement("button", "pagination-button", "Previous");
     previous.type = "button";
     previous.disabled = page === 1;
@@ -768,9 +1049,12 @@
   function renderCombined() {
     const feed = document.getElementById("feed");
     const pagination = document.getElementById("pagination");
+    const paginationTop = document.getElementById("pagination-top");
     const selectedKeys = selectedArchiveKeys();
     const query = document.getElementById("search").value.trim().toLocaleLowerCase();
     const searchTerms = query.split(/\s+/).filter(Boolean);
+    const searchScope = document.getElementById("search-in").value;
+    const exactPhrase = document.getElementById("exact-phrase").checked;
     const direction = document.getElementById("sort").value === "oldest" ? 1 : -1;
     const groupBySource = document.getElementById("group-by").value === "source";
     const selectedYear = document.getElementById("year-filter").value;
@@ -790,8 +1074,8 @@
           publisher: ARCHIVES[archiveKey].pageName,
           links: post.url
         };
-        const haystack = Object.values(fields).join(" ").toLocaleLowerCase();
-        return searchTerms.every(term => haystack.includes(term));
+        const haystack = (searchScope === "all" ? Object.values(fields) : [fields[searchScope] || ""]).join(" ").toLocaleLowerCase();
+        return exactPhrase ? haystack.includes(query) : searchTerms.every(term => haystack.includes(term));
       })
       .filter(({ post }) => {
         const period = publicationPeriod(post);
@@ -832,12 +1116,13 @@
       }
       return;
     }
-    const pageCount = Math.ceil(filtered.length / PAGE_SIZE);
+    const pageCount = Math.ceil(filtered.length / state.pageSize);
     state.page = Math.min(state.page, pageCount);
-    const startIndex = (state.page - 1) * PAGE_SIZE;
+    const startIndex = (state.page - 1) * state.pageSize;
+    renderPagination(paginationTop, state.page, pageCount, filtered.length, "-top");
     renderPagination(pagination, state.page, pageCount, filtered.length);
     let previousGroup = null;
-    filtered.slice(startIndex, startIndex + PAGE_SIZE).forEach(({ post, archiveKey }, index) => {
+    filtered.slice(startIndex, startIndex + state.pageSize).forEach(({ post, archiveKey }, index) => {
       if (groupBySource && archiveKey !== previousGroup) {
         feed.append(makeElement("h3", "source-group-heading", ARCHIVES[archiveKey].pageName));
         previousGroup = archiveKey;
@@ -916,27 +1201,32 @@
   };
   document.querySelectorAll('input[name="source"]').forEach(input =>
     input.addEventListener("change", () => {
-      syncFloatingControls();
       state.page = 1;
       updateYearOptions();
       syncFiltersToUrl();
       renderCombined();
     })
   );
+  document.querySelectorAll("[data-persisted-accordion]").forEach(details => {
+    const key = "nwfba-accordion-" + details.dataset.persistedAccordion;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) details.open = saved === "open";
+    } catch { /* Storage may be unavailable. */ }
+    details.addEventListener("toggle", () => {
+      try { localStorage.setItem(key, details.open ? "open" : "closed"); } catch { /* Storage may be unavailable. */ }
+    });
+  });
+
   const floatingToolbar = document.getElementById("floating-toolbar");
-  const floatingSearchPanel = document.getElementById("floating-search-panel");
-  const floatingSearchButton = document.getElementById("toggle-floating-search");
   const floatingSearch = document.getElementById("floating-search");
+  document.getElementById("focus-floating-search").addEventListener("click", () => floatingSearch.focus());
 
   function syncFloatingSources() {
     document.querySelectorAll("[data-floating-source]").forEach(input => {
       const source = document.querySelector('input[name="source"][value="' + input.dataset.floatingSource + '"]');
       if (source) input.checked = source.checked;
     });
-  }
-
-  function syncFloatingSearch() {
-    document.getElementById("search").value = floatingSearch.value;
   }
 
   document.querySelectorAll("[data-floating-source]").forEach(input =>
@@ -950,26 +1240,18 @@
   );
 
   floatingSearch.addEventListener("input", () => {
-    syncFloatingSearch();
+    document.getElementById("search").value = floatingSearch.value;
     document.getElementById("search").dispatchEvent(new Event("input", { bubbles: true }));
   });
-  floatingSearchButton.addEventListener("click", () => {
-    const opening = floatingSearchPanel.hidden;
-    floatingSearchPanel.hidden = !opening;
-    floatingSearchButton.setAttribute("aria-expanded", String(opening));
-    floatingSearchButton.setAttribute("aria-label", opening ? "Close search" : "Open search");
-    if (opening) floatingSearch.focus();
-  });
-
-  // Target the original filter group explicitly; the floating toolbar has its own copy.
-  const sourceSection = document.querySelector(".archive-controls > .source-filter");
+  const sourceSection = document.querySelector(".source-filter-section");
+  sourceSection.addEventListener("change", syncFloatingSources);
   function syncFloatingControls() {
     syncFloatingSources();
     floatingSearch.value = document.getElementById("search").value;
   }
   function updateFloatingToolbar() {
-    const shouldShow = sourceSection.getBoundingClientRect().bottom <= 0;
-    floatingToolbar.classList.toggle("is-visible", shouldShow);
+    const shouldShow = sourceSection && sourceSection.getBoundingClientRect().bottom <= 0;
+    floatingToolbar.classList.toggle("is-visible", Boolean(shouldShow));
     floatingToolbar.setAttribute("aria-hidden", String(!shouldShow));
   }
   window.addEventListener("scroll", updateFloatingToolbar, { passive: true });
@@ -977,10 +1259,9 @@
   syncFloatingControls();
   updateFloatingToolbar();
 
-  document.getElementById("search").addEventListener("input", () => {
-    floatingSearch.value = document.getElementById("search").value;
-    resetAndRender();
-  });
+  document.getElementById("search").addEventListener("input", () => { floatingSearch.value = document.getElementById("search").value; resetAndRender(); });
+  document.getElementById("search-in").addEventListener("change", resetAndRender);
+  document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("group-by").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
@@ -988,6 +1269,30 @@
   document.getElementById("start-date").addEventListener("change", resetAndRender);
   document.getElementById("end-date").addEventListener("change", resetAndRender);
   restoreFiltersFromUrl();
+  if (typeof window.flatpickr === "function") {
+    [
+      ["start-date", "Published on or after"],
+      ["end-date", "Published on or before"]
+    ].forEach(([id, label]) => {
+      const input = document.getElementById(id);
+      const picker = window.flatpickr(input, {
+        altInput: true,
+        altInputClass: "date-filter",
+        altFormat: "M j, Y",
+        dateFormat: "Y-m-d",
+        disableMobile: true,
+        allowInput: true,
+        monthSelectorType: "static",
+        animate: !window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      });
+      if (picker.altInput) picker.altInput.setAttribute("aria-label", label);
+    });
+  } else {
+    document.querySelectorAll("#start-date, #end-date").forEach(input => {
+      input.type = "date";
+      input.removeAttribute("placeholder");
+    });
+  }
   function navigateToTargetPost() {
     if (!state.targetPostUrl) return;
     const match = Object.keys(ARCHIVES).find(key =>
@@ -1003,7 +1308,7 @@
     const ordered = state.archives[match].posts.slice().sort((a, b) => timestamp(b) - timestamp(a));
     const index = ordered.findIndex(post => post.url === state.targetPostUrl);
     if (index < 0) return;
-    state.page = Math.floor(index / PAGE_SIZE) + 1;
+    state.page = Math.floor(index / state.pageSize) + 1;
     updateYearOptions();
     syncFiltersToUrl();
     renderCombined();
