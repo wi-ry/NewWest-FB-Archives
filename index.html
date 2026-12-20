@@ -31,11 +31,11 @@
     .floating-source-filter legend{display:none}
     .floating-search-button{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:1px solid #d7a94b;border-radius:9px;background:#d7a94b;color:#172554;cursor:pointer}.floating-search-button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
     .floating-search-button:hover{background:#e5bd69}.floating-search-button:focus-visible{outline:3px solid #fff;outline-offset:2px}
-    .floating-search-panel{display:grid;grid-template-columns:minmax(180px,1fr) auto auto;gap:8px;align-items:center;max-width:1040px;margin:10px auto 0;padding-top:10px;border-top:1px solid #ffffff45}
-    .floating-search-panel .search{width:100%}
-    .floating-search-panel .sort,.floating-search-panel .exact-phrase-toggle{background:#fff;color:var(--ink)}
-    .floating-exact-toggle{padding:8px 10px}
-    @media(max-width:720px){.floating-toolbar{padding:9px 10px 10px}.floating-toolbar-row{align-items:flex-start;gap:8px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-search-button{padding:8px 11px}.floating-search-panel{grid-template-columns:1fr 1fr}.floating-search-panel .search{grid-column:1/-1}}
+    .floating-search-panel{flex:0 1 280px;min-width:0;margin:0;animation:search-reveal .18s ease-out}
+    .floating-search-panel[hidden]{display:none}
+    .floating-search-panel .search{display:block;width:100%;height:42px;padding:8px 11px;border-color:#aab9d2}
+    @keyframes search-reveal{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+    @media(max-width:720px){.floating-toolbar{padding:9px 10px 10px}.floating-toolbar-row{align-items:center;gap:7px}.floating-source-filter{gap:6px}.floating-source-filter label{font-size:.76rem;padding:6px 9px}.floating-search-button{width:38px;height:38px}.floating-search-panel{flex-basis:clamp(120px,34vw,220px)}.floating-search-panel .search{height:38px;padding:7px 8px;font-size:.9rem}}
     @media(prefers-reduced-motion:reduce){.floating-toolbar{transition:none}}
     .advanced-tools{margin:14px 0 0;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overflow:hidden}
     .advanced-tools summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 13px;font-weight:700;cursor:pointer;list-style:none}
@@ -135,17 +135,13 @@
         <label><input type="checkbox" data-floating-source="city" checked> City</label>
         <label><input type="checkbox" data-floating-source="community" checked> Community First</label>
       </fieldset>
+      <div class="floating-search-panel" id="floating-search-panel" hidden>
+      <label class="sr-only" for="floating-search">Search posts from selected sources</label>
+      <input class="search" id="floating-search" type="search" placeholder="Search…" autocomplete="off">
+    </div>
       <button class="floating-search-button" id="toggle-floating-search" type="button" aria-label="Open search" title="Search" aria-expanded="false" aria-controls="floating-search-panel"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 5 5"></path></svg></button>
     </div>
-    <div class="floating-search-panel" id="floating-search-panel" hidden>
-      <label class="sr-only" for="floating-search">Search posts from selected sources</label>
-      <input class="search" id="floating-search" type="search" placeholder="Search selected sources…" autocomplete="off">
-      <label class="sr-only" for="floating-search-in">Search fields</label>
-      <select class="sort" id="floating-search-in" aria-label="Search fields">
-        <option value="all">All fields</option><option value="text">Post text</option><option value="comments">Comments</option><option value="publisher">Page name</option><option value="links">Links</option>
-      </select>
-      <label class="exact-phrase-toggle floating-exact-toggle" for="floating-exact-phrase"><input id="floating-exact-phrase" type="checkbox"><span>Exact phrase</span></label>
-    </div>
+    
   </div>
   <main>
     <section class="archive-controls" aria-label="Filter archived posts">
@@ -940,8 +936,6 @@
   const floatingSearchPanel = document.getElementById("floating-search-panel");
   const floatingSearchButton = document.getElementById("toggle-floating-search");
   const floatingSearch = document.getElementById("floating-search");
-  const floatingSearchIn = document.getElementById("floating-search-in");
-  const floatingExactPhrase = document.getElementById("floating-exact-phrase");
 
   function syncFloatingSources() {
     document.querySelectorAll("[data-floating-source]").forEach(input => {
@@ -952,8 +946,6 @@
 
   function syncFloatingSearch() {
     document.getElementById("search").value = floatingSearch.value;
-    document.getElementById("search-in").value = floatingSearchIn.value;
-    document.getElementById("exact-phrase").checked = floatingExactPhrase.checked;
   }
 
   document.querySelectorAll("[data-floating-source]").forEach(input =>
@@ -970,14 +962,6 @@
     syncFloatingSearch();
     document.getElementById("search").dispatchEvent(new Event("input", { bubbles: true }));
   });
-  floatingSearchIn.addEventListener("change", () => {
-    syncFloatingSearch();
-    document.getElementById("search-in").dispatchEvent(new Event("change", { bubbles: true }));
-  });
-  floatingExactPhrase.addEventListener("change", () => {
-    syncFloatingSearch();
-    document.getElementById("exact-phrase").dispatchEvent(new Event("change", { bubbles: true }));
-  });
   floatingSearchButton.addEventListener("click", () => {
     const opening = floatingSearchPanel.hidden;
     floatingSearchPanel.hidden = !opening;
@@ -991,8 +975,6 @@
   function syncFloatingControls() {
     syncFloatingSources();
     floatingSearch.value = document.getElementById("search").value;
-    floatingSearchIn.value = document.getElementById("search-in").value;
-    floatingExactPhrase.checked = document.getElementById("exact-phrase").checked;
   }
   function updateFloatingToolbar() {
     const shouldShow = sourceSection.getBoundingClientRect().bottom <= 0;
@@ -1008,14 +990,8 @@
     floatingSearch.value = document.getElementById("search").value;
     resetAndRender();
   });
-  document.getElementById("search-in").addEventListener("change", () => {
-    floatingSearchIn.value = document.getElementById("search-in").value;
-    resetAndRender();
-  });
-  document.getElementById("exact-phrase").addEventListener("change", () => {
-    floatingExactPhrase.checked = document.getElementById("exact-phrase").checked;
-    resetAndRender();
-  });
+  document.getElementById("search-in").addEventListener("change", resetAndRender);
+  document.getElementById("exact-phrase").addEventListener("change", resetAndRender);
   document.getElementById("sort").addEventListener("change", resetAndRender);
   document.getElementById("group-by").addEventListener("change", resetAndRender);
   document.getElementById("year-filter").addEventListener("change", resetAndRender);
